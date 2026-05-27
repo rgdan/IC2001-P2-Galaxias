@@ -1,0 +1,30 @@
+name: C++ CI Build Check
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-only:
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. Descargar codigo
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    # 2. Instalar dependencias
+    - name: Install Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake g++ libcurl4-openssl-dev
+
+    # 3. Generar makefile con cmake
+    - name: Configure CMake
+      run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+    # 4. Compilar!
+    - name: Build Executable
+      run: cmake --build build --config Release
