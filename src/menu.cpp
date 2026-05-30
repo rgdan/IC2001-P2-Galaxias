@@ -1,4 +1,4 @@
-#pragma once
+#include "menu.hpp"
 
 #include <iostream>
 #include <limits>

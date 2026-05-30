@@ -1,4 +1,7 @@
 
+#include "menu.hpp"
+#include <iostream>
+
 /*
 
 PROYECTO API GALAXIAS
@@ -11,5 +14,8 @@ FIN:
 */
 
 int main() {
+
+    menuPrincipal();
+
     return 0;
 }
