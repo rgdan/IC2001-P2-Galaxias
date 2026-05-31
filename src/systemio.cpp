@@ -45,6 +45,27 @@ bool descargarJsonDesdeUrl(const string& url, string& salida) {
 	return res == CURLE_OK && httpCode >= 200 && httpCode < 300;
 }
 
+// Hace un ping sencillo a la API para “despertarla”.
+bool pingApi(const string& url) {
+	CURL* curl = curl_easy_init();
+	if (!curl) {
+		return false;
+	}
+
+	curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+	curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+	curl_easy_setopt(curl, CURLOPT_NOBODY, 1L);
+
+	CURLcode res = curl_easy_perform(curl);
+	long httpCode = 0;
+	if (res == CURLE_OK) {
+		curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &httpCode);
+	}
+	curl_easy_cleanup(curl);
+
+	return res == CURLE_OK && httpCode >= 200 && httpCode < 300;
+}
+
 /*
 ░▀▀█░█▀▀░█▀█░█▀█░░░█▀█░█▀█░█▀▄░█▀▀░▀█▀░█▀█░░░█▀▀░█░█░█▀█░█▀▀░▀█▀░▀█▀░█▀█░█▀█░█▀▀
 ░░░█░▀▀█░█░█░█░█░░░█▀▀░█▀█░█▀▄░▀▀█░░█░░█░█░░░█▀▀░█░█░█░█░█░░░░█░░░█░░█░█░█░█░▀▀█
