@@ -55,6 +55,7 @@ void menuConsultas() {
         cout << "" << endl;
         cout << "=== Consultas ===" << endl;
         cout << "[ CONSULTAS SERAN IMPRESAS EN CONSOLA ]" << endl;
+        cout << "Por favor, digite el numero de la opcion deseada." << endl;
         cout << "1. Mostrar todas las rutas posibles desde una galaxia" << endl;
         cout << "2. Indicar la ruta de menor costo entre dos galaxias" << endl;
         cout << "3. Mostrar el arbol de conexiones resultante del algoritmo de Kruskal" << endl;
@@ -82,6 +83,7 @@ void menuReportes() {
         cout << "" << endl;
         cout << "=== Reportes ===" << endl;
         cout << "[ SE GENERARA UN ARCHIVO .TXT CON LOS RESULTADOS ]" << endl;
+        cout << "Por favor, digite el numero de la opcion deseada." << endl;
         cout << "1. Rutas mas cortas generadas" << endl;
         cout << "2. Arbol de expansiones (ruta galactica optimizada)" << endl;
         cout << "3. Cantidad de rutas calculadas" << endl;
@@ -116,6 +118,7 @@ void menuPrincipal() {
         cout << "░█░█░█▀█░█░░░█▀█░▄▀▄░░█░░█▀█░▀▀█" << endl;
         cout << "░▀▀▀░▀░▀░▀▀▀░▀░▀░▀░▀░▀▀▀░▀░▀░▀▀▀" << endl;
         cout << "=================================" << endl;
+        cout << "Por favor, digite el numero de la opcion deseada." << endl;
         cout << "1. Consultas" << endl;
         cout << "2. Reportes" << endl;
         cout << "3. Cargar datos desde API" << endl;
