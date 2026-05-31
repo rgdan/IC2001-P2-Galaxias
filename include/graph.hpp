@@ -41,8 +41,8 @@ struct Grafo {
 // Declaracion de funciones para manejar el grafo
 // Se documentan en graph.cpp para no llenar este header de comentarios
 Nodo* buscarNodo(Grafo* g, const string& id);
-void agregarNodo(Grafo* g, const Nodo& datos);
-void agregarArista(Grafo* g, const Arista& datos);
+void agregarNodo(Grafo* g, const string& id, const string& codigo, const string& nombre, const string& tipo, double x, double y, double z, const string& descripcion);
+void agregarArista(Grafo* g, const string& id, const string& origen_id, const string& destino_id, const string& tipo, double costo, double tiempo_dias, bool activa);
 void resetVisitados(Grafo* g);
 void limpiarGrafo(Grafo* g);
 

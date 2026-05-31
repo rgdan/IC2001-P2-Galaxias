@@ -92,31 +92,11 @@ bool cargarGrafoDesdeJson(const string& jsonTexto, Grafo* g) {
 
         // iteramos sobre los nodos y aristas del JSON para agregarlos al grafo
 		for (const auto& item : j["nodos"]) {
-			Nodo n;
-			n.id = item.at("id").get<string>();
-			n.codigo = item.at("codigo").get<string>();
-			n.nombre = item.at("nombre").get<string>();
-			n.tipo = item.at("tipo").get<string>();
-			n.x = item.at("x").get<double>();
-			n.y = item.at("y").get<double>();
-			n.z = item.at("z").get<double>();
-			n.descripcion = item.at("descripcion").get<string>();
-			n.listaAristas = nullptr;
-			n.visitado = false;
-			agregarNodo(g, n);
+			agregarNodo(g, item.at("id").get<string>(), item.at("codigo").get<string>(), item.at("nombre").get<string>(), item.at("tipo").get<string>(), item.at("x").get<double>(), item.at("y").get<double>(), item.at("z").get<double>(), item.at("descripcion").get<string>());
 		}
 
 		for (const auto& item : j["aristas"]) {
-			Arista a;
-			a.id = item.at("id").get<string>();
-			a.origen_id = item.at("origen_id").get<string>();
-			a.destino_id = item.at("destino_id").get<string>();
-			a.tipo = item.at("tipo").get<string>();
-			a.costo = item.at("costo").get<double>();
-			a.tiempo_dias = item.at("tiempo_dias").get<double>();
-			a.activa = item.at("activa").get<bool>();
-			a.siguiente = nullptr;
-			agregarArista(g, a);
+			agregarArista(g, item.at("id").get<string>(), item.at("origen_id").get<string>(), item.at("destino_id").get<string>(), item.at("tipo").get<string>(), item.at("costo").get<double>(), item.at("tiempo_dias").get<double>(), item.at("activa").get<bool>());
 		}
 	} catch (const exception&) {
 		return false;

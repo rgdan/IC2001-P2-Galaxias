@@ -13,12 +13,26 @@ Nodo* buscarNodo(Grafo* g, const string& id) {
 
 /// @brief Agrega un nodo al grafo
 /// @param g El grafo donde agregar
-/// @param datos Los datos del nodo a agregar
-void agregarNodo(Grafo* g, const Nodo& datos) {
-    if (buscarNodo(g, datos.id) != nullptr) return;
+/// @param id El ID del nodo
+/// @param codigo El codigo del nodo
+/// @param nombre El nombre del nodo
+/// @param tipo El tipo del nodo
+/// @param x Coordenada X
+/// @param y Coordenada Y
+/// @param z Coordenada Z
+/// @param descripcion Descripcion del nodo
+void agregarNodo(Grafo* g, const string& id, const string& codigo, const string& nombre, const string& tipo, double x, double y, double z, const string& descripcion) {
+    if (buscarNodo(g, id) != nullptr) return;
 
     Nodo* nuevo = new Nodo;
-    *nuevo = datos;
+    nuevo->id = id;
+    nuevo->codigo = codigo;
+    nuevo->nombre = nombre;
+    nuevo->tipo = tipo;
+    nuevo->x = x;
+    nuevo->y = y;
+    nuevo->z = z;
+    nuevo->descripcion = descripcion;
     nuevo->listaAristas = nullptr;
     nuevo->visitado = false;
     g->nodos.push_back(nuevo);
@@ -26,15 +40,27 @@ void agregarNodo(Grafo* g, const Nodo& datos) {
 
 /// @brief Agrega una arista al grafo
 /// @param g El grafo donde agregar
-/// @param datos Los datos de la arista a agregar
-void agregarArista(Grafo* g, const Arista& datos) {
-    Nodo* nOrigen = buscarNodo(g, datos.origen_id);
-    Nodo* nDestino = buscarNodo(g, datos.destino_id);
+/// @param id El ID de la arista
+/// @param origen_id ID del nodo origen
+/// @param destino_id ID del nodo destino
+/// @param tipo Tipo de arista
+/// @param costo Costo de la arista
+/// @param tiempo_dias Tiempo en dias
+/// @param activa Indica si la arista esta activa
+void agregarArista(Grafo* g, const string& id, const string& origen_id, const string& destino_id, const string& tipo, double costo, double tiempo_dias, bool activa) {
+    Nodo* nOrigen = buscarNodo(g, origen_id);
+    Nodo* nDestino = buscarNodo(g, destino_id);
 
     if (!nOrigen || !nDestino) return;
 
     Arista* nuevaArista = new Arista;
-    *nuevaArista = datos;
+    nuevaArista->id = id;
+    nuevaArista->origen_id = origen_id;
+    nuevaArista->destino_id = destino_id;
+    nuevaArista->tipo = tipo;
+    nuevaArista->costo = costo;
+    nuevaArista->tiempo_dias = tiempo_dias;
+    nuevaArista->activa = activa;
     nuevaArista->siguiente = nOrigen->listaAristas;
     nOrigen->listaAristas = nuevaArista;
 }
