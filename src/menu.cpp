@@ -4,13 +4,14 @@
 #include "systemio.hpp"
 
 #include <iostream>
+#include <cctype>
 #include <limits>
 
 using namespace std;
 
 static Grafo grafo;
 
-// MISMO CODIGO DEL PROYECTO DE CLASH ROYALE
+// mucho codigo del proyecto de clash
 
 /*
 
@@ -25,12 +26,48 @@ static Grafo grafo;
 void limpiarBuffer() {
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
 }
+
+//funcion para leer una linea de texto con un prompt
+string leerLinea(const string& prompt) {
+    cout << prompt;
+    string valor;
+    getline(cin >> ws, valor);
+    return valor;
+}
+
+//funcion para leer un double con un prompt, retorna true si se pudo leer correctamente
+bool leerDouble(const string& prompt, double& valor) {
+    cout << prompt;
+    if (cin >> valor) {
+        limpiarBuffer();
+        return true;
+    }
+    cin.clear();
+    limpiarBuffer();
+    return false;
+}
+
+//funcion para leer un booleano con un prompt, retorna true si se pudo leer correctamente
+bool leerBool(const string& prompt, bool& valor) {
+    string texto = leerLinea(prompt);
+    if (texto == "true") {
+        valor = true;
+        return true;
+    }
+    if (texto == "false") {
+        valor = false;
+        return true;
+    }
+    return false;
+}
+
 //esto es para que el usuario pueda leer el resultado antes de que se borre la pantalla
 void pausar() {
     cout << "\nDoble enter para continuar...";
     limpiarBuffer();
     cin.get();
 }
+
 //aqui leo la opcion y me fijo si es una opcion validaS
 int leerOpcion(int min, int max) {
     int op;
@@ -151,12 +188,67 @@ void menuMantenimiento() {
         cout << "=== Mantenimiento ===" << endl;
         cout << "Por favor, digite el numero de la opcion deseada." << endl;
         cout << "1. Limpiar grafo" << endl;
+        cout << "2. Agregar nodo" << endl;
+        cout << "3. Agregar arista" << endl;
+        cout << "4. Imprimir nodos" << endl;
+        cout << "5. Imprimir aristas" << endl;
         cout << "0. Volver" << endl;
-        op = leerOpcion(0, 1);
+        op = leerOpcion(0, 5);
 
         if (op == 1) {
             limpiarGrafo(&grafo);
             cout << "Grafo limpiado." << endl;
+        } else if (op == 2) {
+            string id = leerLinea("ID: ");
+            string codigo = leerLinea("Codigo: ");
+            string nombre = leerLinea("Nombre: ");
+            string tipo = leerLinea("Tipo: ");
+            double x = 0.0;
+            double y = 0.0;
+            double z = 0.0;
+            string descripcion = leerLinea("Descripcion: ");
+
+            if (id.empty() || codigo.empty() || nombre.empty() || tipo.empty() || descripcion.empty()) {
+                cout << "Error: no se permiten campos vacios." << endl;
+            } else if (buscarNodo(&grafo, id) != nullptr) {
+                cout << "Error: el ID del nodo ya existe." << endl;
+            } else if (!leerDouble("X: ", x) || !leerDouble("Y: ", y) || !leerDouble("Z: ", z)) {
+                cout << "Error: coordenadas invalidas." << endl;
+            } else if (x < 0 || y < 0 || z < 0) {
+                cout << "Error: no se permiten valores negativos." << endl;
+            } else {
+                agregarNodo(&grafo, id, codigo, nombre, tipo, x, y, z, descripcion);
+                cout << "Nodo agregado." << endl;
+            }
+        } else if (op == 3) {
+            string id = leerLinea("ID: ");
+            string origen = leerLinea("Origen ID: ");
+            string destino = leerLinea("Destino ID: ");
+            string tipo = leerLinea("Tipo: ");
+            double costo = 0.0;
+            double tiempo = 0.0;
+            bool activa = false;
+
+            if (id.empty() || origen.empty() || destino.empty() || tipo.empty()) {
+                cout << "Error: no se permiten campos vacios." << endl;
+            } else if (existeAristaId(&grafo, id)) {
+                cout << "Error: el ID de la arista ya existe." << endl;
+            } else if (!buscarNodo(&grafo, origen) || !buscarNodo(&grafo, destino)) {
+                cout << "Error: origen o destino no existe." << endl;
+            } else if (!leerDouble("Costo: ", costo) || !leerDouble("Tiempo (dias): ", tiempo)) {
+                cout << "Error: valores numericos invalidos." << endl;
+            } else if (costo < 0 || tiempo < 0) {
+                cout << "Error: no se permiten valores negativos." << endl;
+            } else if (!leerBool("Activa (true/false): ", activa)) {
+                cout << "Error: use true o false." << endl;
+            } else {
+                agregarArista(&grafo, id, origen, destino, tipo, costo, tiempo, activa);
+                cout << "Arista agregada." << endl;
+            }
+        } else if (op == 4) {
+            imprimirNodos(&grafo);
+        } else if (op == 5) {
+            imprimirAristas(&grafo);
         }
 
         if (op != 0) pausar();

@@ -1,4 +1,5 @@
 #include "graph.hpp"
+#include <iostream>
 
 /// @brief Busca un nodo en el grafo por su ID
 /// @param g El grafo donde buscar
@@ -6,9 +7,31 @@
 /// @return El nodo encontrado o nullptr si no existe
 Nodo* buscarNodo(Grafo* g, const string& id) {
     for (auto n : g->nodos) {
-        if (n->id == id) return n;
+        if (n->id == id) {
+            return n;
+        }
     }
     return nullptr;
+}
+
+/// @brief Verifica si existe una arista con el ID dado
+/// @param g El grafo donde buscar
+/// @param id El ID de la arista
+/// @return true si existe, false en caso contrario
+bool existeAristaId(Grafo* g, const string& id) {
+    if (!g) {
+        return false;
+    }
+    for (auto nodo : g->nodos) {
+        Arista* actual = nodo->listaAristas;
+        while (actual) {
+            if (actual->id == id) {
+                return true;
+            }
+            actual = actual->siguiente;
+        }
+    }
+    return false;
 }
 
 /// @brief Agrega un nodo al grafo
@@ -22,7 +45,9 @@ Nodo* buscarNodo(Grafo* g, const string& id) {
 /// @param z Coordenada Z
 /// @param descripcion Descripcion del nodo
 void agregarNodo(Grafo* g, const string& id, const string& codigo, const string& nombre, const string& tipo, double x, double y, double z, const string& descripcion) {
-    if (buscarNodo(g, id) != nullptr) return;
+    if (buscarNodo(g, id) != nullptr) {
+        return;
+    }
 
     Nodo* nuevo = new Nodo;
     nuevo->id = id;
@@ -63,6 +88,32 @@ void agregarArista(Grafo* g, const string& id, const string& origen_id, const st
     nuevaArista->activa = activa;
     nuevaArista->siguiente = nOrigen->listaAristas;
     nOrigen->listaAristas = nuevaArista;
+}
+
+/// @brief Imprime los nodos del grafo en consola
+/// @param g El grafo a imprimir
+void imprimirNodos(Grafo* g) {
+    if (!g) {
+        return;
+    }
+    for (auto nodo : g->nodos) {
+        cout << "ID: " << nodo->id << " | Codigo: " << nodo->codigo << " | Nombre: " << nodo->nombre << " | Tipo: " << nodo->tipo << " | X: " << nodo->x << " | Y: " << nodo->y << " | Z: " << nodo->z << " | Descripcion: " << nodo->descripcion << endl;
+    }
+}
+
+/// @brief Imprime las aristas del grafo en consola
+/// @param g El grafo a imprimir
+void imprimirAristas(Grafo* g) {
+    if (!g) {
+        return;
+    }
+    for (auto nodo : g->nodos) {
+        Arista* actual = nodo->listaAristas;
+        while (actual) {
+            cout << "ID: " << actual->id << " | Origen: " << actual->origen_id << " | Destino: " << actual->destino_id << " | Tipo: " << actual->tipo << " | Costo: " << actual->costo << " | Tiempo: " << actual->tiempo_dias << " | Activa: " << (actual->activa ? "true" : "false") << endl;
+            actual = actual->siguiente;
+        }
+    }
 }
 
 /// @brief Resetea el estado de visitado de todos los nodos del grafo
