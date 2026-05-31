@@ -7,6 +7,7 @@
 #include "graph.hpp"
 
 bool cargarGrafoDesdeUrl(const string& url, Grafo* g);
+
 bool pingApi(const string& url);
 
 #endif
