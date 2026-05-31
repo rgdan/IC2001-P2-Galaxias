@@ -1,9 +1,14 @@
 #include "menu.hpp"
 
+#include "graph.hpp"
+#include "systemio.hpp"
+
 #include <iostream>
 #include <limits>
 
 using namespace std;
+
+static Grafo grafo;
 
 // MISMO CODIGO DEL PROYECTO DE CLASH ROYALE
 
@@ -108,8 +113,57 @@ void menuReportes() {
     } while (op != 0);
 }
 
+void menuApi() {
+    int op;
+    const string urlBase = "https://galaxias-mock-api.onrender.com/";
+    const string urlGrafo = urlBase + "grafo";
+    do {
+        cout << "" << endl;
+        cout << "=== API ===" << endl;
+        cout << "Por favor, digite el numero de la opcion deseada." << endl;
+        cout << "1. Ping a la API" << endl;
+        cout << "2. Cargar grafo desde la API" << endl;
+        cout << "0. Volver" << endl;
+        op = leerOpcion(0, 2);
 
-// not sure about the load from api button, we'll see eventually
+        if (op == 1) {
+            if (pingApi(urlBase)) {
+                cout << "Ping exitoso." << endl;
+            } else {
+                cout << "Ping fallido." << endl;
+            }
+        } else if (op == 2) {
+            if (cargarGrafoDesdeUrl(urlGrafo, &grafo)) {
+                cout << "Grafo cargado." << endl;
+            } else {
+                cout << "Error cargando el grafo." << endl;
+            }
+        }
+
+        if (op != 0) pausar();
+    } while (op != 0);
+}
+
+void menuMantenimiento() {
+    int op;
+    do {
+        cout << "" << endl;
+        cout << "=== Mantenimiento ===" << endl;
+        cout << "Por favor, digite el numero de la opcion deseada." << endl;
+        cout << "1. Limpiar grafo" << endl;
+        cout << "0. Volver" << endl;
+        op = leerOpcion(0, 1);
+
+        if (op == 1) {
+            limpiarGrafo(&grafo);
+            cout << "Grafo limpiado." << endl;
+        }
+
+        if (op != 0) pausar();
+    } while (op != 0);
+}
+
+
 void menuPrincipal() {
     int op;
     do {
@@ -121,16 +175,19 @@ void menuPrincipal() {
         cout << "Por favor, digite el numero de la opcion deseada." << endl;
         cout << "1. Consultas" << endl;
         cout << "2. Reportes" << endl;
-        cout << "3. Cargar datos desde API" << endl;
+        cout << "3. API" << endl;
+        cout << "4. Mantenimiento" << endl;
         cout << "0. Salir" << endl;
-        op = leerOpcion(0, 3);
+        op = leerOpcion(0, 4);
 
         if (op == 1){
             menuConsultas();
         } else if (op == 2) {
             menuReportes();
         } else if (op == 3) {
-            // c
+            menuApi();
+        } else if (op == 4) {
+            menuMantenimiento();
         }
     } while (op != 0);
 

@@ -46,3 +46,23 @@ void resetVisitados(Grafo* g) {
         n->visitado = false;
     }
 }
+
+/// @brief Libera nodos y aristas del grafo y lo deja vacio
+/// @param g El grafo a limpiar
+void limpiarGrafo(Grafo* g) {
+    if (!g) {
+        return;
+    }
+
+    for (auto nodo : g->nodos) {
+        Arista* actual = nodo->listaAristas;
+        while (actual) {
+            Arista* siguiente = actual->siguiente;
+            delete actual;
+            actual = siguiente;
+        }
+        delete nodo;
+    }
+
+    g->nodos.clear();
+}

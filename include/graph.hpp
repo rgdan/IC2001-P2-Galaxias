@@ -44,5 +44,6 @@ Nodo* buscarNodo(Grafo* g, const string& id);
 void agregarNodo(Grafo* g, const Nodo& datos);
 void agregarArista(Grafo* g, const Arista& datos);
 void resetVisitados(Grafo* g);
+void limpiarGrafo(Grafo* g);
 
 #endif
