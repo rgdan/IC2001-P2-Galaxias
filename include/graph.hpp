@@ -1,0 +1,48 @@
+
+#ifndef GRAPH_HPP
+#define GRAPH_HPP
+
+#include <string>
+#include <vector>
+
+using namespace std;
+
+// Estructura para aristas
+struct Arista {
+	string id;
+	string origen_id;
+	string destino_id;
+	string tipo;
+	double costo;
+	double tiempo_dias;
+	bool activa;
+	Arista* siguiente;
+};
+
+// Estructura para nodos
+struct Nodo {
+	string id;
+	string codigo;
+	string nombre;
+	string tipo;
+	double x;
+	double y;
+	double z;
+	string descripcion;
+	Arista* listaAristas;
+	bool visitado;
+};
+
+// Estructura para manejar el grafo
+struct Grafo {
+	vector<Nodo*> nodos;
+};
+
+// Declaracion de funciones para manejar el grafo
+// Se documentan en graph.cpp para no llenar este header de comentarios
+Nodo* buscarNodo(Grafo* g, const string& id);
+void agregarNodo(Grafo* g, const Nodo& datos);
+void agregarArista(Grafo* g, const Arista& datos);
+void resetVisitados(Grafo* g);
+
+#endif
