@@ -150,6 +150,164 @@ void menuReportes() {
     } while (op != 0);
 }
 
+void menuNodos() {
+    int opNodo;
+    do {
+        cout << "" << endl;
+        cout << "=== Nodos ===" << endl;
+        cout << "Por favor, digite el numero de la opcion deseada." << endl;
+        cout << "1. Agregar nodo" << endl;
+        cout << "2. Imprimir nodos" << endl;
+        cout << "3. Eliminar nodo" << endl;
+        cout << "4. Modificar nodo" << endl;
+        cout << "0. Volver" << endl;
+        opNodo = leerOpcion(0, 4);
+
+        if (opNodo == 1) {
+            cout << "Si se agrega informacion antes de de cargar el grafo desde la API, no se podra descargar info desde el API." << endl;
+            string id = leerLinea("ID: ");
+            string codigo = leerLinea("Codigo: ");
+            string nombre = leerLinea("Nombre: ");
+            string tipo = leerLinea("Tipo: ");
+            double x = 0.0;
+            double y = 0.0;
+            double z = 0.0;
+            string descripcion = leerLinea("Descripcion: ");
+
+            if (id.empty() || codigo.empty() || nombre.empty() || tipo.empty() || descripcion.empty()) {
+                cout << "Error: no se permiten campos vacios." << endl;
+            } else if (buscarNodo(&grafo, id) != nullptr) {
+                cout << "Error: el ID del nodo ya existe." << endl;
+            } else if (!leerDouble("X: ", x) || !leerDouble("Y: ", y) || !leerDouble("Z: ", z)) {
+                cout << "Error: coordenadas invalidas." << endl;
+            } else if (x < 0 || y < 0 || z < 0) {
+                cout << "Error: no se permiten valores negativos." << endl;
+            } else {
+                agregarNodo(&grafo, id, codigo, nombre, tipo, x, y, z, descripcion);
+                cout << "Nodo agregado." << endl;
+            }
+        } else if (opNodo == 2) {
+            imprimirNodos(&grafo);
+        } else if (opNodo == 3) {
+            string id = leerLinea("ID: ");
+            if (id.empty()) {
+                cout << "Error: no se permiten campos vacios." << endl;
+            } else if (eliminarNodo(&grafo, id)) {
+                cout << "Nodo eliminado." << endl;
+            } else {
+                cout << "Error: el nodo no existe." << endl;
+            }
+        } else if (opNodo == 4) {
+            string id = leerLinea("ID: ");
+            string codigo = leerLinea("Codigo: ");
+            string nombre = leerLinea("Nombre: ");
+            string tipo = leerLinea("Tipo: ");
+            double x = 0.0;
+            double y = 0.0;
+            double z = 0.0;
+            string descripcion = leerLinea("Descripcion: ");
+
+            if (id.empty() || codigo.empty() || nombre.empty() || tipo.empty() || descripcion.empty()) {
+                cout << "Error: no se permiten campos vacios." << endl;
+            } else if (!buscarNodo(&grafo, id)) {
+                cout << "Error: el nodo no existe." << endl;
+            } else if (!leerDouble("X: ", x) || !leerDouble("Y: ", y) || !leerDouble("Z: ", z)) {
+                cout << "Error: coordenadas invalidas." << endl;
+            } else if (x < 0 || y < 0 || z < 0) {
+                cout << "Error: no se permiten valores negativos." << endl;
+            } else if (modificarNodo(&grafo, id, codigo, nombre, tipo, x, y, z, descripcion)) {
+                cout << "Nodo modificado." << endl;
+            } else {
+                cout << "Error: no se pudo modificar el nodo." << endl;
+            }
+        }
+
+        if (opNodo != 0) pausar();
+    } while (opNodo != 0);
+}
+
+void menuAristas() {
+    int opArista;
+    do {
+        cout << "" << endl;
+        cout << "=== Aristas ===" << endl;
+        cout << "Por favor, digite el numero de la opcion deseada." << endl;
+        cout << "1. Agregar arista" << endl;
+        cout << "2. Imprimir aristas" << endl;
+        cout << "3. Eliminar arista" << endl;
+        cout << "4. Modificar arista" << endl;
+        cout << "0. Volver" << endl;
+        opArista = leerOpcion(0, 4);
+
+        if (opArista == 1) {
+            cout << "Si se agrega informacion antes de de cargar el grafo desde la API, no se podra descargar info desde el API." << endl;
+            string id = leerLinea("ID: ");
+            string origen = leerLinea("Origen ID: ");
+            string destino = leerLinea("Destino ID: ");
+            string tipo = leerLinea("Tipo: ");
+            double costo = 0.0;
+            double tiempo = 0.0;
+            bool activa = false;
+
+            if (id.empty() || origen.empty() || destino.empty() || tipo.empty()) {
+                cout << "Error: no se permiten campos vacios." << endl;
+            } else if (existeAristaId(&grafo, id)) {
+                cout << "Error: el ID de la arista ya existe." << endl;
+            } else if (!buscarNodo(&grafo, origen) || !buscarNodo(&grafo, destino)) {
+                cout << "Error: origen o destino no existe." << endl;
+            } else if (!leerDouble("Costo: ", costo) || !leerDouble("Tiempo (dias): ", tiempo)) {
+                cout << "Error: valores numericos invalidos." << endl;
+            } else if (costo < 0 || tiempo < 0) {
+                cout << "Error: no se permiten valores negativos." << endl;
+            } else if (!leerBool("Activa (true/false): ", activa)) {
+                cout << "Error: use true o false." << endl;
+            } else {
+                agregarArista(&grafo, id, origen, destino, tipo, costo, tiempo, activa);
+                cout << "Arista agregada." << endl;
+            }
+        } else if (opArista == 2) {
+            imprimirAristas(&grafo);
+        } else if (opArista == 3) {
+            string id = leerLinea("ID: ");
+            if (id.empty()) {
+                cout << "Error: no se permiten campos vacios." << endl;
+            } else if (eliminarArista(&grafo, id)) {
+                cout << "Arista eliminada." << endl;
+            } else {
+                cout << "Error: la arista no existe." << endl;
+            }
+        } else if (opArista == 4) {
+            string id = leerLinea("ID: ");
+            string origen = leerLinea("Origen ID: ");
+            string destino = leerLinea("Destino ID: ");
+            string tipo = leerLinea("Tipo: ");
+            double costo = 0.0;
+            double tiempo = 0.0;
+            bool activa = false;
+
+            if (id.empty() || origen.empty() || destino.empty() || tipo.empty()) {
+                cout << "Error: no se permiten campos vacios." << endl;
+            } else if (!existeAristaId(&grafo, id)) {
+                cout << "Error: la arista no existe." << endl;
+            } else if (!buscarNodo(&grafo, origen) || !buscarNodo(&grafo, destino)) {
+                cout << "Error: origen o destino no existe." << endl;
+            } else if (!leerDouble("Costo: ", costo) || !leerDouble("Tiempo (dias): ", tiempo)) {
+                cout << "Error: valores numericos invalidos." << endl;
+            } else if (costo < 0 || tiempo < 0) {
+                cout << "Error: no se permiten valores negativos." << endl;
+            } else if (!leerBool("Activa (true/false): ", activa)) {
+                cout << "Error: use true o false." << endl;
+            } else if (modificarArista(&grafo, id, origen, destino, tipo, costo, tiempo, activa)) {
+                cout << "Arista modificada." << endl;
+            } else {
+                cout << "Error: no se pudo modificar la arista." << endl;
+            }
+        }
+
+        if (opArista != 0) pausar();
+    } while (opArista != 0);
+}
+
 void menuApi() {
     int op;
     const string urlBase = "https://galaxias-mock-api.onrender.com/";
@@ -188,67 +346,18 @@ void menuMantenimiento() {
         cout << "=== Mantenimiento ===" << endl;
         cout << "Por favor, digite el numero de la opcion deseada." << endl;
         cout << "1. Limpiar grafo" << endl;
-        cout << "2. Agregar nodo" << endl;
-        cout << "3. Agregar arista" << endl;
-        cout << "4. Imprimir nodos" << endl;
-        cout << "5. Imprimir aristas" << endl;
+        cout << "2. Gestion de nodos" << endl;
+        cout << "3. Gestion de aristas" << endl;
         cout << "0. Volver" << endl;
-        op = leerOpcion(0, 5);
+        op = leerOpcion(0, 3);
 
         if (op == 1) {
             limpiarGrafo(&grafo);
             cout << "Grafo limpiado." << endl;
         } else if (op == 2) {
-            string id = leerLinea("ID: ");
-            string codigo = leerLinea("Codigo: ");
-            string nombre = leerLinea("Nombre: ");
-            string tipo = leerLinea("Tipo: ");
-            double x = 0.0;
-            double y = 0.0;
-            double z = 0.0;
-            string descripcion = leerLinea("Descripcion: ");
-
-            if (id.empty() || codigo.empty() || nombre.empty() || tipo.empty() || descripcion.empty()) {
-                cout << "Error: no se permiten campos vacios." << endl;
-            } else if (buscarNodo(&grafo, id) != nullptr) {
-                cout << "Error: el ID del nodo ya existe." << endl;
-            } else if (!leerDouble("X: ", x) || !leerDouble("Y: ", y) || !leerDouble("Z: ", z)) {
-                cout << "Error: coordenadas invalidas." << endl;
-            } else if (x < 0 || y < 0 || z < 0) {
-                cout << "Error: no se permiten valores negativos." << endl;
-            } else {
-                agregarNodo(&grafo, id, codigo, nombre, tipo, x, y, z, descripcion);
-                cout << "Nodo agregado." << endl;
-            }
+            menuNodos();
         } else if (op == 3) {
-            string id = leerLinea("ID: ");
-            string origen = leerLinea("Origen ID: ");
-            string destino = leerLinea("Destino ID: ");
-            string tipo = leerLinea("Tipo: ");
-            double costo = 0.0;
-            double tiempo = 0.0;
-            bool activa = false;
-
-            if (id.empty() || origen.empty() || destino.empty() || tipo.empty()) {
-                cout << "Error: no se permiten campos vacios." << endl;
-            } else if (existeAristaId(&grafo, id)) {
-                cout << "Error: el ID de la arista ya existe." << endl;
-            } else if (!buscarNodo(&grafo, origen) || !buscarNodo(&grafo, destino)) {
-                cout << "Error: origen o destino no existe." << endl;
-            } else if (!leerDouble("Costo: ", costo) || !leerDouble("Tiempo (dias): ", tiempo)) {
-                cout << "Error: valores numericos invalidos." << endl;
-            } else if (costo < 0 || tiempo < 0) {
-                cout << "Error: no se permiten valores negativos." << endl;
-            } else if (!leerBool("Activa (true/false): ", activa)) {
-                cout << "Error: use true o false." << endl;
-            } else {
-                agregarArista(&grafo, id, origen, destino, tipo, costo, tiempo, activa);
-                cout << "Arista agregada." << endl;
-            }
-        } else if (op == 4) {
-            imprimirNodos(&grafo);
-        } else if (op == 5) {
-            imprimirAristas(&grafo);
+            menuAristas();
         }
 
         if (op != 0) pausar();

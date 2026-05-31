@@ -90,6 +90,155 @@ void agregarArista(Grafo* g, const string& id, const string& origen_id, const st
     nOrigen->listaAristas = nuevaArista;
 }
 
+/// @brief Elimina un nodo por ID y sus aristas asociadas
+/// @param g El grafo donde eliminar
+/// @param id El ID del nodo
+/// @return true si se elimino, false si no existe
+bool eliminarNodo(Grafo* g, const string& id) {
+    if (!g) {
+        return false;
+    }
+
+    bool eliminado = false;
+    for (size_t i = 0; i < g->nodos.size(); ++i) {
+        if (g->nodos[i]->id == id) {
+            Nodo* nodo = g->nodos[i];
+            Arista* actual = nodo->listaAristas;
+            while (actual) {
+                Arista* siguiente = actual->siguiente;
+                delete actual;
+                actual = siguiente;
+            }
+            delete nodo;
+            g->nodos.erase(g->nodos.begin() + static_cast<long>(i));
+            eliminado = true;
+            break;
+        }
+    }
+
+    if (!eliminado) {
+        return false;
+    }
+
+    for (auto nodo : g->nodos) {
+        Arista* actual = nodo->listaAristas;
+        Arista* anterior = nullptr;
+        while (actual) {
+            if (actual->destino_id == id || actual->origen_id == id) {
+                Arista* aEliminar = actual;
+                if (anterior) {
+                    anterior->siguiente = actual->siguiente;
+                } else {
+                    nodo->listaAristas = actual->siguiente;
+                }
+                actual = actual->siguiente;
+                delete aEliminar;
+            } else {
+                anterior = actual;
+                actual = actual->siguiente;
+            }
+        }
+    }
+
+    return true;
+}
+
+/// @brief Elimina una arista por ID
+/// @param g El grafo donde eliminar
+/// @param id El ID de la arista
+/// @return true si se elimino, false si no existe
+bool eliminarArista(Grafo* g, const string& id) {
+    if (!g) {
+        return false;
+    }
+    for (auto nodo : g->nodos) {
+        Arista* actual = nodo->listaAristas;
+        Arista* anterior = nullptr;
+        while (actual) {
+            if (actual->id == id) {
+                if (anterior) {
+                    anterior->siguiente = actual->siguiente;
+                } else {
+                    nodo->listaAristas = actual->siguiente;
+                }
+                delete actual;
+                return true;
+            }
+            anterior = actual;
+            actual = actual->siguiente;
+        }
+    }
+    return false;
+}
+
+/// @brief Modifica los datos de un nodo existente (excepto su ID)
+/// @param g El grafo donde modificar
+/// @param id El ID del nodo a modificar
+/// @return true si se modifico, false si no existe
+bool modificarNodo(Grafo* g, const string& id, const string& codigo, const string& nombre, const string& tipo, double x, double y, double z, const string& descripcion) {
+    if (!g) {
+        return false;
+    }
+    Nodo* nodo = buscarNodo(g, id);
+    if (!nodo) {
+        return false;
+    }
+    nodo->codigo = codigo;
+    nodo->nombre = nombre;
+    nodo->tipo = tipo;
+    nodo->x = x;
+    nodo->y = y;
+    nodo->z = z;
+    nodo->descripcion = descripcion;
+    return true;
+}
+
+/// @brief Modifica una arista existente
+/// @param g El grafo donde modificar
+/// @param id El ID de la arista a modificar
+/// @return true si se modifico, false si no existe o nodos invalidos
+bool modificarArista(Grafo* g, const string& id, const string& origen_id, const string& destino_id, const string& tipo, double costo, double tiempo_dias, bool activa) {
+    if (!g) {
+        return false;
+    }
+
+    Nodo* nuevoOrigen = buscarNodo(g, origen_id);
+    Nodo* nuevoDestino = buscarNodo(g, destino_id);
+    if (!nuevoOrigen || !nuevoDestino) {
+        return false;
+    }
+
+    for (auto nodo : g->nodos) {
+        Arista* actual = nodo->listaAristas;
+        Arista* anterior = nullptr;
+        while (actual) {
+            if (actual->id == id) {
+                bool cambiaOrigen = (actual->origen_id != origen_id);
+                if (cambiaOrigen) {
+                    if (anterior) {
+                        anterior->siguiente = actual->siguiente;
+                    } else {
+                        nodo->listaAristas = actual->siguiente;
+                    }
+                    actual->siguiente = nuevoOrigen->listaAristas;
+                    nuevoOrigen->listaAristas = actual;
+                }
+                actual->origen_id = origen_id;
+                actual->destino_id = destino_id;
+                actual->tipo = tipo;
+                actual->costo = costo;
+                actual->tiempo_dias = tiempo_dias;
+                actual->activa = activa;
+                return true;
+            }
+            anterior = actual;
+            actual = actual->siguiente;
+        }
+    }
+
+    return false;
+}
+
 /// @brief Imprime los nodos del grafo en consola
 /// @param g El grafo a imprimir
 void imprimirNodos(Grafo* g) {
