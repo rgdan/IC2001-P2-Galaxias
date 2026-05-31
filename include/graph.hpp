@@ -40,17 +40,17 @@ struct Grafo {
 
 // Declaracion de funciones para manejar el grafo
 // Se documentan en graph.cpp para no llenar este header de comentarios
-Nodo* buscarNodo(Grafo* g, const string& id);
-bool existeAristaId(Grafo* g, const string& id);
+Nodo* buscarNodo(Grafo* g, string id);
+bool existeAristaId(Grafo* g, string id);
 
-void agregarNodo(Grafo* g, const string& id, const string& codigo, const string& nombre, const string& tipo, double x, double y, double z, const string& descripcion);
-void agregarArista(Grafo* g, const string& id, const string& origen_id, const string& destino_id, const string& tipo, double costo, double tiempo_dias, bool activa);
+bool agregarNodo(Grafo* g, string id, string codigo, string nombre, string tipo, double x, double y, double z, string descripcion);
+bool agregarArista(Grafo* g, string id, string origen_id, string destino_id, string tipo, double costo, double tiempo_dias, bool activa);
 
-bool eliminarNodo(Grafo* g, const string& id);
-bool eliminarArista(Grafo* g, const string& id);
+bool eliminarNodo(Grafo* g, string id);
+bool eliminarArista(Grafo* g, string id);
 
-bool modificarNodo(Grafo* g, const string& id, const string& codigo, const string& nombre, const string& tipo, double x, double y, double z, const string& descripcion);
-bool modificarArista(Grafo* g, const string& id, const string& origen_id, const string& destino_id, const string& tipo, double costo, double tiempo_dias, bool activa);
+bool modificarNodo(Grafo* g, string id, string codigo, string nombre, string tipo, double x, double y, double z, string descripcion);
+bool modificarArista(Grafo* g, string id, string origen_id, string destino_id, string tipo, double costo, double tiempo_dias, bool activa);
 
 void imprimirNodos(Grafo* g);
 void imprimirAristas(Grafo* g);

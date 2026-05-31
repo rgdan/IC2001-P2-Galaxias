@@ -5,7 +5,9 @@
 /// @param g El grafo donde buscar
 /// @param id El ID del nodo a buscar
 /// @return El nodo encontrado o nullptr si no existe
-Nodo* buscarNodo(Grafo* g, const string& id) {
+Nodo* buscarNodo(Grafo* g, string id) {
+
+    //iterate through till it finds the node with a matching id
     for (auto n : g->nodos) {
         if (n->id == id) {
             return n;
@@ -18,10 +20,12 @@ Nodo* buscarNodo(Grafo* g, const string& id) {
 /// @param g El grafo donde buscar
 /// @param id El ID de la arista
 /// @return true si existe, false en caso contrario
-bool existeAristaId(Grafo* g, const string& id) {
+bool existeAristaId(Grafo* g, string id) {
     if (!g) {
         return false;
     }
+
+    // check if any arista has the id
     for (auto nodo : g->nodos) {
         Arista* actual = nodo->listaAristas;
         while (actual) {
@@ -34,6 +38,58 @@ bool existeAristaId(Grafo* g, const string& id) {
     return false;
 }
 
+/// @brief Valida los datos de un nodo y opcionalmente verifica duplicados
+/// @param g El grafo donde verificar duplicados
+/// @param id El ID del nodo
+/// @param codigo El codigo del nodo
+/// @param nombre El nombre del nodo
+/// @param tipo El tipo del nodo
+/// @param x Coordenada X
+/// @param y Coordenada Y
+/// @param z Coordenada Z
+/// @param descripcion Descripcion del nodo
+/// @param validarDuplicado true para rechazar IDs repetidos
+/// @return true si es valido, false en caso contrario
+bool validarNodoDatos(Grafo* g, string id, string codigo, string nombre, string tipo, double x, double y, double z, string descripcion, bool validarDuplicado) {
+    if (id.empty() || codigo.empty() || nombre.empty() || tipo.empty() || descripcion.empty()) {
+        return false;
+    }
+
+    if (x < 0 || y < 0 || z < 0) {
+        return false;
+    }
+
+    // sometimes dont have to check if the id is duplicated, in modify for example
+    if (validarDuplicado && buscarNodo(g, id) != nullptr) {
+        return false;
+    }
+    return true;
+}
+
+/// @brief Valida los datos de una arista y opcionalmente verifica duplicados
+/// @param g El grafo donde verificar duplicados
+/// @param id El ID de la arista
+/// @param origen_id ID del nodo origen
+/// @param destino_id ID del nodo destino
+/// @param tipo Tipo de arista
+/// @param costo Costo de la arista
+/// @param tiempo_dias Tiempo en dias
+/// @param validarDuplicado true para rechazar IDs repetidos
+/// @return true si es valido, false en caso contrario
+bool validarAristaDatos(Grafo* g, string id, string origen_id, string destino_id, string tipo, double costo, double tiempo_dias, bool validarDuplicado) {
+    if (id.empty() || origen_id.empty() || destino_id.empty() || tipo.empty()) {
+        return false;
+    }
+    if (costo < 0 || tiempo_dias < 0) {
+        return false;
+    }
+    // sometimes dont have to check if the id is duplicated, in modify for example
+    if (validarDuplicado && existeAristaId(g, id)) {
+        return false;
+    }
+    return true;
+}
+
 /// @brief Agrega un nodo al grafo
 /// @param g El grafo donde agregar
 /// @param id El ID del nodo
@@ -44,9 +100,12 @@ bool existeAristaId(Grafo* g, const string& id) {
 /// @param y Coordenada Y
 /// @param z Coordenada Z
 /// @param descripcion Descripcion del nodo
-void agregarNodo(Grafo* g, const string& id, const string& codigo, const string& nombre, const string& tipo, double x, double y, double z, const string& descripcion) {
-    if (buscarNodo(g, id) != nullptr) {
-        return;
+bool agregarNodo(Grafo* g, string id, string codigo, string nombre, string tipo, double x, double y, double z, string descripcion) {
+    if (!g) {
+        return false;
+    }
+    if (!validarNodoDatos(g, id, codigo, nombre, tipo, x, y, z, descripcion, true)) {
+        return false;
     }
 
     Nodo* nuevo = new Nodo;
@@ -61,6 +120,7 @@ void agregarNodo(Grafo* g, const string& id, const string& codigo, const string&
     nuevo->listaAristas = nullptr;
     nuevo->visitado = false;
     g->nodos.push_back(nuevo);
+    return true;
 }
 
 /// @brief Agrega una arista al grafo
@@ -72,11 +132,19 @@ void agregarNodo(Grafo* g, const string& id, const string& codigo, const string&
 /// @param costo Costo de la arista
 /// @param tiempo_dias Tiempo en dias
 /// @param activa Indica si la arista esta activa
-void agregarArista(Grafo* g, const string& id, const string& origen_id, const string& destino_id, const string& tipo, double costo, double tiempo_dias, bool activa) {
+bool agregarArista(Grafo* g, string id, string origen_id, string destino_id, string tipo, double costo, double tiempo_dias, bool activa) {
+    if (!g) {
+        return false;
+    }
+    if (!validarAristaDatos(g, id, origen_id, destino_id, tipo, costo, tiempo_dias, true)) {
+        return false;
+    }
     Nodo* nOrigen = buscarNodo(g, origen_id);
     Nodo* nDestino = buscarNodo(g, destino_id);
 
-    if (!nOrigen || !nDestino) return;
+    if (!nOrigen || !nDestino) {
+        return false;
+    }
 
     Arista* nuevaArista = new Arista;
     nuevaArista->id = id;
@@ -88,38 +156,44 @@ void agregarArista(Grafo* g, const string& id, const string& origen_id, const st
     nuevaArista->activa = activa;
     nuevaArista->siguiente = nOrigen->listaAristas;
     nOrigen->listaAristas = nuevaArista;
+    return true;
 }
 
 /// @brief Elimina un nodo por ID y sus aristas asociadas
 /// @param g El grafo donde eliminar
 /// @param id El ID del nodo
 /// @return true si se elimino, false si no existe
-bool eliminarNodo(Grafo* g, const string& id) {
+bool eliminarNodo(Grafo* g, string id) {
     if (!g) {
         return false;
     }
 
     bool eliminado = false;
-    for (size_t i = 0; i < g->nodos.size(); ++i) {
-        if (g->nodos[i]->id == id) {
-            Nodo* nodo = g->nodos[i];
+    auto it = g->nodos.begin();
+    while (it != g->nodos.end()) {
+        if ((*it)->id == id) {
+            Nodo* nodo = *it;
+            // Free all outgoing edges from the node being removed.
             Arista* actual = nodo->listaAristas;
             while (actual) {
                 Arista* siguiente = actual->siguiente;
                 delete actual;
                 actual = siguiente;
             }
+            // Remove the node itself from the graph.
             delete nodo;
-            g->nodos.erase(g->nodos.begin() + static_cast<long>(i));
+            it = g->nodos.erase(it);
             eliminado = true;
             break;
         }
+        ++it;
     }
 
     if (!eliminado) {
         return false;
     }
 
+    // Remove any remaining edges that reference the deleted node.
     for (auto nodo : g->nodos) {
         Arista* actual = nodo->listaAristas;
         Arista* anterior = nullptr;
@@ -147,7 +221,7 @@ bool eliminarNodo(Grafo* g, const string& id) {
 /// @param g El grafo donde eliminar
 /// @param id El ID de la arista
 /// @return true si se elimino, false si no existe
-bool eliminarArista(Grafo* g, const string& id) {
+bool eliminarArista(Grafo* g, string id) {
     if (!g) {
         return false;
     }
@@ -175,8 +249,11 @@ bool eliminarArista(Grafo* g, const string& id) {
 /// @param g El grafo donde modificar
 /// @param id El ID del nodo a modificar
 /// @return true si se modifico, false si no existe
-bool modificarNodo(Grafo* g, const string& id, const string& codigo, const string& nombre, const string& tipo, double x, double y, double z, const string& descripcion) {
+bool modificarNodo(Grafo* g, string id, string codigo, string nombre, string tipo, double x, double y, double z, string descripcion) {
     if (!g) {
+        return false;
+    }
+    if (!validarNodoDatos(g, id, codigo, nombre, tipo, x, y, z, descripcion, false)) {
         return false;
     }
     Nodo* nodo = buscarNodo(g, id);
@@ -197,8 +274,11 @@ bool modificarNodo(Grafo* g, const string& id, const string& codigo, const strin
 /// @param g El grafo donde modificar
 /// @param id El ID de la arista a modificar
 /// @return true si se modifico, false si no existe o nodos invalidos
-bool modificarArista(Grafo* g, const string& id, const string& origen_id, const string& destino_id, const string& tipo, double costo, double tiempo_dias, bool activa) {
+bool modificarArista(Grafo* g, string id, string origen_id, string destino_id, string tipo, double costo, double tiempo_dias, bool activa) {
     if (!g) {
+        return false;
+    }
+    if (!validarAristaDatos(g, id, origen_id, destino_id, tipo, costo, tiempo_dias, false)) {
         return false;
     }
 
