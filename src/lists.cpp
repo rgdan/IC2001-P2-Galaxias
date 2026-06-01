@@ -149,6 +149,26 @@ bool modificarViaje(Nave* head, string id, string nave_id, string ruta_id, strin
     return true;
 }
 
+/// @brief Imprime los viajes de una nave específica
+/// @param head Puntero al inicio de la lista de naves
+/// @param nave_id ID de la nave cuyos viajes se imprimirán
+void imprimirViaje(Nave* head, string nave_id) {
+    if (head == nullptr || nave_id.empty()) {
+        return;
+    }
+
+    Nave* nave = buscarNave(head, nave_id);
+    if (!nave) {
+        return;
+    }
+
+    Viaje* actual = nave->viajes;
+    while (actual != nullptr) {
+        cout << "ID: " << actual->id << " | Nave ID: " << actual->nave_id << " | Ruta ID: " << actual->ruta_id << " | Fecha: " << actual->fecha << " | Costo Real: " << actual->costo_real << " | Exitoso: " << (actual->exitoso ? "true" : "false") << " | Nave Nombre: " << actual->nave_nombre << " | Origen Nombre: " << actual->origen_nombre << " | Destino Nombre: " << actual->destino_nombre << endl;
+        actual = actual->siguiente;
+    }
+}
+
 /// @brief Imprime todos los viajes de todas las naves
 /// @param head Puntero al inicio de la lista de naves
 void imprimirViajes(Nave* head) {

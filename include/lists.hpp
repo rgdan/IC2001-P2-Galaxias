@@ -66,6 +66,7 @@ bool validateDataViaje(Nave* head, string id, string nave_id, string ruta_id, st
 bool agregarViaje(Nave* head, string id, string nave_id, string ruta_id, string fecha, double costo_real, bool exitoso, string nave_nombre, string origen_nombre, string destino_nombre);
 bool eliminarViaje(Nave* head, string id);
 bool modificarViaje(Nave* head, string id, string nave_id, string ruta_id, string fecha, double costo_real, bool exitoso, string nave_nombre, string origen_nombre, string destino_nombre);
+void imprimirViaje(Nave* head, string nave_id);
 void imprimirViajes(Nave* head);
 bool eliminarViajesDeNave(Nave* nave);
 
