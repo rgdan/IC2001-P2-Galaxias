@@ -60,4 +60,22 @@ struct Nave{
     }
 };
 
+// Viajes
+Viaje* buscarViaje(Nave* head, string id);
+bool validateDataViaje(Nave* head, string id, string nave_id, string ruta_id, string fecha, double costo_real, bool exitoso, string nave_nombre, string origen_nombre, string destino_nombre, bool validarDuplicado);
+bool agregarViaje(Nave* head, string id, string nave_id, string ruta_id, string fecha, double costo_real, bool exitoso, string nave_nombre, string origen_nombre, string destino_nombre);
+bool eliminarViaje(Nave* head, string id);
+bool modificarViaje(Nave* head, string id, string nave_id, string ruta_id, string fecha, double costo_real, bool exitoso, string nave_nombre, string origen_nombre, string destino_nombre);
+void imprimirViajes(Nave* head);
+bool eliminarViajesDeNave(Nave* nave);
+
+// Naves
+Nave* buscarNave(Nave* head, string id);
+bool validarNaveDatos(Nave* head, string id, string codigo, string nombre, int capacidad, int velocidad_maxima, bool activa, bool validarDuplicado);
+bool agregarNave(Nave*& head, string id, string codigo, string nombre, int capacidad, int velocidad_maxima, bool activa);
+bool eliminarNave(Nave*& head, string id);
+bool modificarNave(Nave* head, string id, string codigo, string nombre, int capacidad, int velocidad_maxima, bool activa);
+void imprimirNaves(Nave* head);
+void eliminarTodasLasNaves(Nave*& head);
+
 #endif

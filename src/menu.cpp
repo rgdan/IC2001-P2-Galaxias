@@ -1,6 +1,7 @@
 #include "menu.hpp"
 
 #include "graph.hpp"
+#include "lists.hpp"
 #include "systemio.hpp"
 
 #include <iostream>
@@ -10,6 +11,7 @@
 using namespace std;
 
 static Grafo grafo;
+static Nave* navesHead = nullptr;
 
 // mucho codigo del proyecto de clash
 
@@ -47,6 +49,18 @@ bool leerDouble(const string& prompt, double& valor) {
     return false;
 }
 
+//funcion para leer un int con un prompt, retorna true si se pudo leer correctamente
+bool leerInt(const string& prompt, int& valor) {
+    cout << prompt;
+    if (cin >> valor) {
+        limpiarBuffer();
+        return true;
+    }
+    cin.clear();
+    limpiarBuffer();
+    return false;
+}
+
 //funcion para leer un booleano con un prompt, retorna true si se pudo leer correctamente
 bool leerBool(const string& prompt, bool& valor) {
     string texto = leerLinea(prompt);
@@ -70,15 +84,23 @@ void pausar() {
 
 //aqui leo la opcion y me fijo si es una opcion validaS
 int leerOpcion(int min, int max) {
-    int op;
     while (true) {
         cout << ">> ";
-        if (cin >> op && op >= min && op <= max) {
-            limpiarBuffer();
-            return op;
+        string entrada;
+        if (!getline(cin >> ws, entrada)) {
+            cin.clear();
+            cout << "Opcion invalida: ";
+            continue;
         }
-        cin.clear();
-        limpiarBuffer();
+        try {
+            size_t pos = 0;
+            int op = stoi(entrada, &pos);
+            if (pos == entrada.size() && op >= min && op <= max) {
+                return op;
+            }
+        } catch (const exception&) {
+            // entrada no numerica
+        }
         cout << "Opcion invalida: ";
     }
 }
@@ -286,14 +308,17 @@ void menuApi() {
     int op;
     const string urlBase = "https://galaxias-mock-api.onrender.com/";
     const string urlGrafo = urlBase + "grafo";
+    const string urlNaves = urlBase + "naves";
+    const string urlHistorial = urlBase + "historial";
     do {
         cout << "" << endl;
         cout << "=== API ===" << endl;
         cout << "Por favor, digite el numero de la opcion deseada." << endl;
         cout << "1. Ping a la API" << endl;
         cout << "2. Cargar grafo desde la API" << endl;
+        cout << "3. Cargar naves y historial desde la API" << endl;
         cout << "0. Volver" << endl;
-        op = leerOpcion(0, 2);
+        op = leerOpcion(0, 3);
 
         if (op == 1) {
             if (pingApi(urlBase)) {
@@ -307,17 +332,23 @@ void menuApi() {
             } else {
                 cout << "Error cargando el grafo." << endl;
             }
+        } else if (op == 3) {
+            if (cargarNavesDesdeUrl(urlNaves, navesHead) && cargarHistorialDesdeUrl(urlHistorial, navesHead)) {
+                cout << "Naves y historial cargados." << endl;
+            } else {
+                cout << "Error cargando naves y historial." << endl;
+            }
         }
 
         if (op != 0) pausar();
     } while (op != 0);
 }
 
-void menuMantenimiento() {
+void menuMantenimientoGrafo() {
     int op;
     do {
         cout << "" << endl;
-        cout << "=== Mantenimiento ===" << endl;
+        cout << "=== Mantenimiento (Grafo) ===" << endl;
         cout << "Por favor, digite el numero de la opcion deseada." << endl;
         cout << "1. Limpiar grafo" << endl;
         cout << "2. Gestion de nodos" << endl;
@@ -338,6 +369,149 @@ void menuMantenimiento() {
     } while (op != 0);
 }
 
+void menuMantenimientoNaves() {
+    int op;
+    do {
+        cout << "" << endl;
+        cout << "=== Mantenimiento (Naves e Historial) ===" << endl;
+        cout << "Por favor, digite el numero de la opcion deseada." << endl;
+        cout << "1. Agregar nave" << endl;
+        cout << "2. Imprimir naves" << endl;
+        cout << "3. Eliminar nave" << endl;
+        cout << "4. Modificar nave" << endl;
+        cout << "5. Agregar viaje" << endl;
+        cout << "6. Imprimir viajes" << endl;
+        cout << "7. Eliminar viaje" << endl;
+        cout << "8. Modificar viaje" << endl;
+        cout << "9. Eliminar todas las naves" << endl;
+        cout << "0. Volver" << endl;
+        op = leerOpcion(0, 9);
+
+        if (op == 1) {
+            string id = leerLinea("ID: ");
+            string codigo = leerLinea("Codigo: ");
+            string nombre = leerLinea("Nombre: ");
+            int capacidad = 0;
+            int velocidad_maxima = 0;
+            bool activa = false;
+
+            if (!leerInt("Capacidad: ", capacidad) || !leerInt("Velocidad maxima: ", velocidad_maxima)) {
+                cout << "Error: valores numericos invalidos." << endl;
+            } else if (!leerBool("Activa (true/false): ", activa)) {
+                cout << "Error: use true o false." << endl;
+            } else if (agregarNave(navesHead, id, codigo, nombre, capacidad, velocidad_maxima, activa)) {
+                cout << "Nave agregada." << endl;
+            } else {
+                cout << "Error: datos invalidos o ID duplicado." << endl;
+            }
+        } else if (op == 2) {
+            imprimirNaves(navesHead);
+        } else if (op == 3) {
+            string id = leerLinea("ID: ");
+            if (id.empty()) {
+                cout << "Error: no se permiten campos vacios." << endl;
+            } else if (eliminarNave(navesHead, id)) {
+                cout << "Nave eliminada." << endl;
+            } else {
+                cout << "Error: la nave no existe." << endl;
+            }
+        } else if (op == 4) {
+            string id = leerLinea("ID: ");
+            string codigo = leerLinea("Codigo: ");
+            string nombre = leerLinea("Nombre: ");
+            int capacidad = 0;
+            int velocidad_maxima = 0;
+            bool activa = false;
+
+            if (!leerInt("Capacidad: ", capacidad) || !leerInt("Velocidad maxima: ", velocidad_maxima)) {
+                cout << "Error: valores numericos invalidos." << endl;
+            } else if (!leerBool("Activa (true/false): ", activa)) {
+                cout << "Error: use true o false." << endl;
+            } else if (modificarNave(navesHead, id, codigo, nombre, capacidad, velocidad_maxima, activa)) {
+                cout << "Nave modificada." << endl;
+            } else {
+                cout << "Error: datos invalidos o nave no existe." << endl;
+            }
+        } else if (op == 5) {
+            string id = leerLinea("ID: ");
+            string nave_id = leerLinea("Nave ID: ");
+            string ruta_id = leerLinea("Ruta ID: ");
+            string fecha = leerLinea("Fecha: ");
+            double costo_real = 0.0;
+            bool exitoso = false;
+            string nave_nombre = leerLinea("Nave nombre: ");
+            string origen_nombre = leerLinea("Origen nombre: ");
+            string destino_nombre = leerLinea("Destino nombre: ");
+
+            if (!leerDouble("Costo real: ", costo_real)) {
+                cout << "Error: costo real invalido." << endl;
+            } else if (!leerBool("Exitoso (true/false): ", exitoso)) {
+                cout << "Error: use true o false." << endl;
+            } else if (agregarViaje(navesHead, id, nave_id, ruta_id, fecha, costo_real, exitoso, nave_nombre, origen_nombre, destino_nombre)) {
+                cout << "Viaje agregado." << endl;
+            } else {
+                cout << "Error: datos invalidos o nave no existe." << endl;
+            }
+        } else if (op == 6) {
+            imprimirViajes(navesHead);
+        } else if (op == 7) {
+            string id = leerLinea("ID: ");
+            if (id.empty()) {
+                cout << "Error: no se permiten campos vacios." << endl;
+            } else if (eliminarViaje(navesHead, id)) {
+                cout << "Viaje eliminado." << endl;
+            } else {
+                cout << "Error: el viaje no existe." << endl;
+            }
+        } else if (op == 8) {
+            string id = leerLinea("ID: ");
+            string nave_id = leerLinea("Nave ID: ");
+            string ruta_id = leerLinea("Ruta ID: ");
+            string fecha = leerLinea("Fecha: ");
+            double costo_real = 0.0;
+            bool exitoso = false;
+            string nave_nombre = leerLinea("Nave nombre: ");
+            string origen_nombre = leerLinea("Origen nombre: ");
+            string destino_nombre = leerLinea("Destino nombre: ");
+
+            if (!leerDouble("Costo real: ", costo_real)) {
+                cout << "Error: costo real invalido." << endl;
+            } else if (!leerBool("Exitoso (true/false): ", exitoso)) {
+                cout << "Error: use true o false." << endl;
+            } else if (modificarViaje(navesHead, id, nave_id, ruta_id, fecha, costo_real, exitoso, nave_nombre, origen_nombre, destino_nombre)) {
+                cout << "Viaje modificado." << endl;
+            } else {
+                cout << "Error: datos invalidos o viaje no existe." << endl;
+            }
+        } else if (op == 9) {
+            eliminarTodasLasNaves(navesHead);
+            cout << "Todas las naves fueron eliminadas." << endl;
+        }
+
+        if (op != 0) pausar();
+    } while (op != 0);
+}
+
+void menuMantenimiento() {
+    int op;
+    do {
+        cout << "" << endl;
+        cout << "=== Mantenimiento ===" << endl;
+        cout << "Por favor, digite el numero de la opcion deseada." << endl;
+        cout << "1. Gestion de grafo (galaxias)" << endl;
+        cout << "2. Gestion de naves e historial" << endl;
+        cout << "0. Volver" << endl;
+        op = leerOpcion(0, 2);
+
+        if (op == 1) {
+            menuMantenimientoGrafo();
+        } else if (op == 2) {
+            menuMantenimientoNaves();
+        }
+
+        if (op != 0) pausar();
+    } while (op != 0);
+}
 
 void menuPrincipal() {
     int op;

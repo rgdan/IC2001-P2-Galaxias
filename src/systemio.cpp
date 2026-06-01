@@ -1,4 +1,5 @@
 #include "graph.hpp"
+#include "lists.hpp"
 #include "systemio.hpp"
 
 #include "json.hpp"
@@ -135,4 +136,84 @@ bool cargarGrafoDesdeUrl(const string& url, Grafo* g) {
 
     // intentar cargar el el grafo desde el json
 	return cargarGrafoDesdeJson(jsonTexto, g);
+}
+
+/// @brief Carga las naves desde un texto JSON
+/// @param jsonTexto Texto JSON con el arreglo de naves
+/// @param head Puntero al inicio de la lista de naves
+/// @return true si se cargó correctamente, false en caso de error
+bool cargarNavesDesdeJson(const string& jsonTexto, Nave*& head) {
+	if (head) {
+		return false;
+	}
+
+	try {
+		json j = json::parse(jsonTexto);
+		if (!j.is_array()) {
+			return false;
+		}
+
+		for (const auto& item : j) {
+			if (!agregarNave(head, item.at("id").get<string>(), item.at("codigo").get<string>(), item.at("nombre").get<string>(), item.at("capacidad").get<int>(), item.at("velocidad_max").get<int>(), item.at("activa").get<bool>())) {
+				return false;
+			}
+		}
+	} catch (const exception&) {
+		return false;
+	}
+
+	return true;
+}
+
+/// @brief Carga las naves desde una URL que devuelve un JSON con el arreglo de naves
+/// @param url URL de donde descargar el JSON
+/// @param head Puntero al inicio de la lista de naves
+/// @return true si se cargó correctamente, false en caso de error
+bool cargarNavesDesdeUrl(const string& url, Nave*& head) {
+	string jsonTexto;
+	if (!descargarJsonDesdeUrl(url, jsonTexto)) {
+		return false;
+	}
+
+	return cargarNavesDesdeJson(jsonTexto, head);
+}
+
+/// @brief Carga el historial de viajes desde un texto JSON
+/// @param jsonTexto Texto JSON con el arreglo de viajes
+/// @param head Puntero al inicio de la lista de naves
+/// @return true si se cargó correctamente, false en caso de error
+bool cargarHistorialDesdeJson(const string& jsonTexto, Nave* head) {
+	if (!head) {
+		return false;
+	}
+
+	try {
+		json j = json::parse(jsonTexto);
+		if (!j.is_array()) {
+			return false;
+		}
+
+		for (const auto& item : j) {
+			if (!agregarViaje(head, item.at("id").get<string>(), item.at("nave_id").get<string>(), item.at("ruta_id").get<string>(), item.at("fecha").get<string>(), item.at("costo_real").get<double>(), item.at("exitoso").get<bool>(), item.at("nave_nombre").get<string>(), item.at("origen_nombre").get<string>(), item.at("destino_nombre").get<string>())) {
+				return false;
+			}
+		}
+	} catch (const exception&) {
+		return false;
+	}
+
+	return true;
+}
+
+/// @brief Carga el historial de viajes desde una URL que devuelve un JSON con el arreglo de viajes
+/// @param url URL de donde descargar el JSON
+/// @param head Puntero al inicio de la lista de naves
+/// @return true si se cargó correctamente, false en caso de error
+bool cargarHistorialDesdeUrl(const string& url, Nave* head) {
+	string jsonTexto;
+	if (!descargarJsonDesdeUrl(url, jsonTexto)) {
+		return false;
+	}
+
+	return cargarHistorialDesdeJson(jsonTexto, head);
 }
