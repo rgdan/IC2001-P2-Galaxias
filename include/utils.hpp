@@ -3,6 +3,8 @@
 
 #include <string>
 
+#include "graph.hpp"
+
 using namespace std;
 
 void limpiarBuffer();
@@ -16,5 +18,8 @@ bool leerBool(const string& prompt, bool& valor);
 void pausar();
 
 int leerOpcion(int min, int max);
+
+bool imprimirRuta(Grafo* g, Nodo* origen, const string& destino, const string& ruta, bool& existeRuta);
+bool rutaCorta(Grafo* g, Nodo* origen, const string& destino, const string& ruta, int distanciaActual, string& rutaMenor, int& distanciaMenor, bool& existeRuta);
 
 #endif

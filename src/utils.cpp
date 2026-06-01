@@ -2,6 +2,10 @@
 
 #include <iostream>
 #include <limits>
+#include <vector>
+
+#include "graph.hpp"
+#include "lists.hpp"
 
 using namespace std;
 
@@ -95,4 +99,68 @@ int leerOpcion(int min, int max) {
         }
         cout << "Opcion invalida: ";
     }
+}
+
+// adapted version of the ruta finding thing
+bool imprimirRuta(Grafo* g, Nodo* origen, const string& destino, const string& ruta, bool& existeRuta) {
+    if (!g || !origen || origen->visitado) {
+        return existeRuta;
+    }
+
+    // if we got to destino, print the ruta and mark that we found a ruta
+    if (origen->id == destino) {
+        cout << endl << "Ruta ----------> " << ruta << destino;
+        existeRuta = true;
+        return existeRuta;
+    }
+
+    // if not we mark this nodo as visited and keep looking
+    origen->visitado = true;
+
+    Arista* tempA = origen->listaAristas;
+
+    // check every edge
+    while (tempA != nullptr) {
+        if (tempA->activa) {
+            imprimirRuta(g, buscarNodo(g, tempA->destino_id), destino, ruta + origen->id + "-", existeRuta);
+        }
+        tempA = tempA->siguiente;
+    }
+
+    origen->visitado = false;
+    return existeRuta;
+}
+
+// also just stolen from the alajuela one
+bool rutaCorta(Grafo* g, Nodo* origen, const string& destino, const string& ruta, int distanciaActual, string& rutaMenor, int& distanciaMenor, bool& existeRuta) {
+    if (!g || !origen || origen->visitado) {
+        return existeRuta;
+    }
+
+    // if we got to destino, check if this ruta is better than the best one we found and mark that we found a ruta
+    if (origen->id == destino) {
+        string rutaCompleta = ruta + destino;
+
+        if (!existeRuta || distanciaActual < distanciaMenor) {
+            rutaMenor = rutaCompleta;
+            distanciaMenor = distanciaActual;
+        }
+        existeRuta = true;
+        return existeRuta;
+    }
+
+    origen->visitado = true;
+
+    Arista* tempA = origen->listaAristas;
+
+    // check every edge
+    while (tempA != nullptr) {
+        if (tempA->activa) {
+            rutaCorta(g, buscarNodo(g, tempA->destino_id), destino, ruta + origen->id + "-", distanciaActual + static_cast<int>(tempA->costo), rutaMenor, distanciaMenor, existeRuta);
+        }
+        tempA = tempA->siguiente;
+    }
+
+    origen->visitado = false;
+    return existeRuta;
 }

@@ -39,9 +39,9 @@ void menuConsultas() {
         op = leerOpcion(0, 4);
 
         if (op == 1) {
-            // TODO: implementar reporte de rutas desde una galaxia
+            consulta_rutasPosiblesDesdeGalaxia(&grafo);
         } else if (op == 2) {
-            // TODO: implementar ruta de menor costo entre dos galaxias
+            consulta_rutaMenorCostoEntreGalaxias(&grafo);
         } else if (op == 3) {
             // TODO: implementar arbol de Kruskal
         } else if (op == 4) {

@@ -55,9 +55,7 @@ bool validarNodoDatos(Grafo* g, string id, string codigo, string nombre, string 
         return false;
     }
 
-    if (x < 0 || y < 0 || z < 0) {
-        return false;
-    }
+    // cant do negative check bc theres negative cords
 
     // sometimes dont have to check if the id is duplicated, in modify for example
     if (validarDuplicado && buscarNodo(g, id) != nullptr) {
