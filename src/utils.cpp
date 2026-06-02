@@ -3,9 +3,11 @@
 #include <iostream>
 #include <limits>
 #include <vector>
+#include <unordered_map>
 
 #include "graph.hpp"
 #include "lists.hpp"
+#include "systemio.hpp"
 
 using namespace std;
 
@@ -94,7 +96,7 @@ int leerOpcion(int min, int max) {
             if (pos == entrada.size() && op >= min && op <= max) {
                 return op;
             }
-        } catch (const exception&) {
+        } catch (exception&) {
             // entrada no numerica
         }
         cout << "Opcion invalida: ";
@@ -163,4 +165,79 @@ bool rutaCorta(Grafo* g, Nodo* origen, const string& destino, const string& ruta
 
     origen->visitado = false;
     return existeRuta;
+}
+
+/*
+░█░█░█▀▄░█░█░█▀▀░█░█░█▀█░█░░
+░█▀▄░█▀▄░█░█░▀▀█░█▀▄░█▀█░█░░
+░▀░▀░▀░▀░▀▀▀░▀▀▀░▀░▀░▀░▀░▀▀▀
+*/ 
+
+// basically coppied from the one that was uploaded just a bit adapted
+struct UnionFind {
+    unordered_map<string, string> padre;
+    unordered_map<string, int>    rango;
+
+    void hacerConjunto(string& id) {
+        padre[id] = id;
+        rango[id] = 0;
+    }
+
+    string encontrar(string& id) {
+        if (padre[id] != id)
+            padre[id] = encontrar(padre[id]); // path compression
+        return padre[id];
+    }
+
+    void unir(string& a, string& b) {
+        string raizA = encontrar(a);
+        string raizB = encontrar(b);
+        if (raizA == raizB) return;
+
+        if (rango[raizA] < rango[raizB])      padre[raizA] = raizB;
+        else if (rango[raizA] > rango[raizB]) padre[raizB] = raizA;
+        else { padre[raizB] = raizA; rango[raizA]++; }
+    }
+};
+
+void kruskalAleatorio(Grafo* grafo, const vector<Arista*>& aristasAleatorias, bool guardarEnTxt) {
+    UnionFind uf;
+    vector<Arista*> resultado;
+    double costoTotal = 0.0;
+
+    // create new union-find sets for each node in the graph
+    for (Arista* arista : aristasAleatorias) {
+        uf.hacerConjunto(arista->origen_id);
+        uf.hacerConjunto(arista->destino_id);
+    }
+
+    // iterate thorugh list of random artistas
+    for (Arista* arista : aristasAleatorias) {
+        // Only consider active edges
+        if (!arista->activa) continue;
+
+        string raizOrigen  = uf.encontrar(arista->origen_id);
+        string raizDestino = uf.encontrar(arista->destino_id);
+
+        // Si están en conjuntos distintos implica que no forma ciclo
+        if (raizOrigen != raizDestino) {
+            resultado.push_back(arista);
+            costoTotal += arista->costo;
+            uf.unir(arista->origen_id, arista->destino_id);
+        }
+    }
+
+    // guardar en txt si opcion si no imrpimri en consola
+    if (guardarEnTxt) {
+        if (!guardarResultadoKruskalTxt(resultado, costoTotal)) {
+            cout << "No se pudo escribir el archivo de Kruskal." << endl;
+        }
+        return;
+    }
+
+    cout << "Aristas del árbol resultante (Kruskal aleatorio):\n";
+    for (Arista* a : resultado) {
+        cout << a->origen_id << " --> " << a->destino_id << "  costo: " << a->costo << "  tiempo: " << a->tiempo_dias << " días" << "  [" << a->tipo << "]\n";
+    }
+    cout << "Costo total: " << costoTotal << "\n";
 }

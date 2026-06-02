@@ -59,4 +59,8 @@ void resetVisitados(Grafo* g);
 
 void limpiarGrafo(Grafo* g);
 
+bool agregarAristaKruskal(Arista*& head, string id, string origen_id, string destino_id, string tipo, double costo, double tiempo_dias, bool activa);
+void imprimirAristasKruskal(Arista* head);
+void limpiarAristasKruskal(Arista*& head);
+
 #endif

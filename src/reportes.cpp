@@ -6,17 +6,18 @@
 // has to be saved to .txt
 
 //1. Rutas mas cortas generadas
-// rutas mas cortas que? desde donde? para todos los nodos?
-// tipo floyd-warshall?
+// i am still confused on what this means
+
 
 //2. Arbol de expansiones (ruta galactica optimizada)
-// kruskal?
+
+// DOESNT NEED ITS OWN FUNCTION
 
 //3. Cantidad de rutas calculadas
-// cantidad de rutas calculadas como?
+// calculated where?
 
 //4. Galaxias con mayor conectividad
-// como tipo que? cantidad de aristas? floyd-warshall y contar caminos?
+// is this correct?
 
 //5. Comparacion entre rutas originales y optimizadas
-// rutas entre todos? floyd-warshall?
+// um what?

@@ -370,3 +370,96 @@ void limpiarGrafo(Grafo* g) {
 
     g->nodos.clear();
 }
+
+// --- KRUSKAL ---
+
+/// @brief Verifica si existe una arista con un ID específico en la lista de aristas de Kruskal
+/// @param head Puntero al inicio de la lista de aristas
+/// @param id ID de la arista a buscar
+/// @return true si la arista existe, false en caso contrario
+static bool existeAristaKruskalId(Arista* head, string& id) {
+    Arista* actual = head;
+    while (actual) {
+        if (actual->id == id) {
+            return true;
+        }
+        actual = actual->siguiente;
+    }
+    return false;
+}
+
+/// @brief Agrega una arista a la lista de aristas de Kruskal, validando los datos y evitando IDs duplicados
+/// @param g El grafo donde agregar
+/// @param id El ID de la arista
+/// @param origen_id ID del nodo origen
+/// @param destino_id ID del nodo destino
+/// @param tipo Tipo de arista
+/// @param costo Costo de la arista
+/// @param tiempo_dias Tiempo en dias
+/// @param activa Indica si la arista esta activa
+/// @return true si la arista se agregó correctamente, false en caso contrario
+bool agregarAristaKruskal(Arista*& head, string id, string origen_id, string destino_id, string tipo, double costo, double tiempo_dias, bool activa) {
+    if (id.empty() || origen_id.empty() || destino_id.empty() || tipo.empty()) {
+        return false;
+    }
+    if (costo < 0 || tiempo_dias < 0) {
+        return false;
+    }
+    if (existeAristaKruskalId(head, id)) {
+        return false;
+    }
+
+    Arista* nueva = new Arista;
+    nueva->id = id;
+    nueva->origen_id = origen_id;
+    nueva->destino_id = destino_id;
+    nueva->tipo = tipo;
+    nueva->costo = costo;
+    nueva->tiempo_dias = tiempo_dias;
+    nueva->activa = activa;
+    nueva->siguiente = nullptr;
+
+    if (!head) {
+        head = nueva;
+        return true;
+    }
+
+    Arista* actual = head;
+    while (actual->siguiente) {
+        actual = actual->siguiente;
+    }
+    actual->siguiente = nueva;
+    return true;
+}
+
+/// @brief Imprime las aristas de Kruskal en consola
+/// @param head 
+void imprimirAristasKruskal(Arista* head) {
+	if (!head) {
+		cout << "No hay aristas de Kruskal cargadas." << endl;
+		return;
+	}
+
+	cout << "=== Aristas Kruskal (orden API) ===" << endl;
+    Arista* actual = head;
+	while (actual) {
+		cout << "ID: " << actual->id << endl;
+		cout << "  Origen: " << actual->origen_id << endl;
+		cout << "  Destino: " << actual->destino_id << endl;
+		cout << "  Tipo: " << actual->tipo << endl;
+		cout << "  Costo: " << actual->costo << endl;
+		cout << "  Tiempo (dias): " << actual->tiempo_dias << endl;
+		cout << "  Activa: " << (actual->activa ? "true" : "false") << endl;
+		actual = actual->siguiente;
+	}
+}
+
+/// @brief Wipe all kruskal edges
+/// @param head Puntero al inicio de la lista de aristas
+void limpiarAristasKruskal(Arista*& head) {
+	while (head) {
+		Arista* eliminar = head;
+		head = head->siguiente;
+		delete eliminar;
+	}
+}

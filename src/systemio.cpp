@@ -5,7 +5,10 @@
 #include "json.hpp"
 
 #include <curl/curl.h>
+#include <fstream>
+#include <iostream>
 #include <string>
+#include <vector>
 
 using namespace std;
 using json = nlohmann::json;
@@ -217,3 +220,50 @@ bool cargarHistorialDesdeUrl(const string& url, Nave* head) {
 
 	return cargarHistorialDesdeJson(jsonTexto, head);
 }
+
+bool cargarKruskalDesdeJson(const string& jsonTexto, Arista*& head) {
+	if (head) {
+		return false;
+	}
+
+	try {
+		json j = json::parse(jsonTexto);
+		if (!j.is_object() || !j.contains("aristas") || !j["aristas"].is_array()) {
+			return false;
+		}
+
+		for (const auto& item : j["aristas"]) {
+			if (!agregarAristaKruskal(head, item.at("id").get<string>(), item.at("origen_id").get<string>(), item.at("destino_id").get<string>(), item.at("tipo").get<string>(), item.at("costo").get<double>(), item.at("tiempo_dias").get<double>(), item.at("activa").get<bool>())) {
+				return false;
+			}
+		}
+	} catch (const exception&) {
+		return false;
+	}
+
+	return true;
+}
+
+bool cargarKruskalDesdeUrl(const string& url, Arista*& head) {
+	string jsonTexto;
+	if (!descargarJsonDesdeUrl(url, jsonTexto)) {
+		return false;
+	}
+
+	return cargarKruskalDesdeJson(jsonTexto, head);
+}
+
+bool guardarResultadoKruskalTxt(const vector<Arista*>& resultado, double costoTotal, const string& nombreArchivo) {
+	ofstream archivo(nombreArchivo);
+	if (!archivo.is_open()) {
+		return false;
+	}
+
+	archivo << "Aristas del arbol resultante (Kruskal aleatorio):\n";
+	for (Arista* arista : resultado) {
+		archivo << arista->origen_id << " --> " << arista->destino_id << "  costo: " << arista->costo << "  tiempo: " << arista->tiempo_dias << " dias"<< "  [" << arista->tipo << "]\n";
+	}
+	archivo << "Costo total: " << costoTotal << "\n";
+	return true;
+}
+

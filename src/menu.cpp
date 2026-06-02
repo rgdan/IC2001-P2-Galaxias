@@ -10,11 +10,13 @@
 #include "reportes.hpp"
 
 #include <iostream>
+#include <vector>
 
 using namespace std;
 
 static Grafo grafo;
 static Nave* navesHead = nullptr;
+static Arista* kruskalAristasHead = nullptr;
 
 /*
 
@@ -43,7 +45,18 @@ void menuConsultas() {
         } else if (op == 2) {
             consulta_rutaMenorCostoEntreGalaxias(&grafo);
         } else if (op == 3) {
-            // TODO: implementar arbol de Kruskal
+            if (!kruskalAristasHead) {
+                cout << "No hay aristas Kruskal cargadas." << endl;
+            } else {
+
+                vector<Arista*> aristasKruskal;
+
+                for (Arista* actual = kruskalAristasHead; actual; actual = actual->siguiente) {
+                    aristasKruskal.push_back(actual);
+                }
+                
+                kruskalAleatorio(&grafo, aristasKruskal, false);
+            }
         } else if (op == 4) {
             consulta_historialViajesPorNave(navesHead);
         }
@@ -70,7 +83,20 @@ void menuReportes() {
         if (op == 1) {
             // TODO: implementar rutas mas cortas generadas
         } else if (op == 2) {
-            // TODO: implementar arbol de expansiones optimizado
+            if (!kruskalAristasHead) {
+                cout << "No hay aristas Kruskal cargadas." << endl;
+            } else {
+                // the kruskal thing works with a vector of aristas so we change the list to a vector
+                vector<Arista*> aristasKruskal;
+
+                for (Arista* actual = kruskalAristasHead; actual; actual = actual->siguiente) {
+                    aristasKruskal.push_back(actual);
+                }
+
+                kruskalAleatorio(&grafo, aristasKruskal, true);
+
+                cout << "Reporte Kruskal generado en kruskal.txt." << endl;
+            }
         } else if (op == 3) {
             // TODO: implementar cantidad de rutas calculadas
         } else if (op == 4) {
@@ -215,12 +241,42 @@ void menuAristas() {
     } while (opArista != 0);
 }
 
+void menuApiKruskal(const string& urlKruskal) {
+    int op;
+    do {
+        cout << "" << endl;
+        cout << "=== API Kruskal ===" << endl;
+        cout << "Por favor, digite el numero de la opcion deseada." << endl;
+        cout << "1. Cargar aristas Kruskal desde la API" << endl;
+        cout << "2. Imprimir aristas Kruskal en memoria" << endl;
+        cout << "3. Limpiar aristas Kruskal en memoria" << endl;
+        cout << "0. Volver" << endl;
+        op = leerOpcion(0, 3);
+
+        if (op == 1) {
+            if (cargarKruskalDesdeUrl(urlKruskal, kruskalAristasHead)) {
+                cout << "Aristas Kruskal cargadas." << endl;
+            } else {
+                cout << "Error cargando aristas Kruskal (revise si ya estaban cargadas o si la API fallo)." << endl;
+            }
+        } else if (op == 2) {
+            imprimirAristasKruskal(kruskalAristasHead);
+        } else if (op == 3) {
+            limpiarAristasKruskal(kruskalAristasHead);
+            cout << "Aristas Kruskal limpiadas." << endl;
+        }
+
+        if (op != 0) pausar();
+    } while (op != 0);
+}
+
 void menuApi() {
     int op;
     const string urlBase = "https://galaxias-mock-api.onrender.com/";
     const string urlGrafo = urlBase + "grafo";
     const string urlNaves = urlBase + "naves";
     const string urlHistorial = urlBase + "historial";
+    const string urlKruskal = urlGrafo + "/kruskal";
     do {
         cout << "" << endl;
         cout << "=== API ===" << endl;
@@ -228,8 +284,9 @@ void menuApi() {
         cout << "1. Ping a la API" << endl;
         cout << "2. Cargar grafo desde la API" << endl;
         cout << "3. Cargar naves y historial desde la API" << endl;
+        cout << "4. Submenu Kruskal" << endl;
         cout << "0. Volver" << endl;
-        op = leerOpcion(0, 3);
+        op = leerOpcion(0, 4);
 
         if (op == 1) {
             if (pingApi(urlBase)) {
@@ -249,6 +306,8 @@ void menuApi() {
             } else {
                 cout << "Error cargando naves y historial." << endl;
             }
+        } else if (op == 4) {
+            menuApiKruskal(urlKruskal);
         }
 
         if (op != 0) pausar();
