@@ -2,6 +2,7 @@
 #define UTILS_HPP
 
 #include <string>
+#include <utility>
 
 #include "graph.hpp"
 
@@ -23,5 +24,7 @@ bool imprimirRuta(Grafo* g, Nodo* origen, const string& destino, const string& r
 bool rutaCorta(Grafo* g, Nodo* origen, const string& destino, const string& ruta, int distanciaActual, string& rutaMenor, int& distanciaMenor, bool& existeRuta);
 
 void kruskalAleatorio(Grafo* grafo, const vector<Arista*>& aristasAleatorias, bool guardarEnTxt = false);
+
+void ordenarConectividadInsercion(vector<pair<string, int>>& galaxiasConectividad);
 
 #endif

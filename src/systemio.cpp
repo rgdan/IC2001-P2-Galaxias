@@ -73,14 +73,6 @@ bool pingApi(const string& url) {
 }
 
 /*
-░█▀▀░▀█▀░█░░░█▀▀░█▀▀░█░█░█▀▀░▀█▀░█▀▀░█▄█░░░█▀▀░█░█░█▀█░█▀▀░▀█▀░▀█▀░█▀█░█▀█░█▀▀
-░█▀▀░░█░░█░░░█▀▀░▀▀█░░█░░▀▀█░░█░░█▀▀░█░█░░░█▀▀░█░█░█░█░█░░░░█░░░█░░█░█░█░█░▀▀█
-░▀░░░▀▀▀░▀▀▀░▀▀▀░▀▀▀░░▀░░▀▀▀░░▀░░▀▀▀░▀░▀░░░▀░░░▀▀▀░▀░▀░▀▀▀░░▀░░▀▀▀░▀▀▀░▀░▀░▀▀▀
-*/
-
-// CODE FOR CREATING FILES AND STUFF, WILL BE USED FOR REPORTES
-
-/*
 ░▀▀█░█▀▀░█▀█░█▀█░░░█▀█░█▀█░█▀▄░█▀▀░▀█▀░█▀█░█▀▀░░░█▀▀░█░█░█▀█░█▀▀░▀█▀░▀█▀░█▀█░█▀█░█▀▀
 ░░░█░▀▀█░█░█░█░█░░░█▀▀░█▀█░█▀▄░▀▀█░░█░░█░█░█░█░░░█▀▀░█░█░█░█░█░░░░█░░░█░░█░█░█░█░▀▀█
 ░▀▀░░▀▀▀░▀▀▀░▀░▀░░░▀░░░▀░▀░▀░▀░▀▀▀░▀▀▀░▀░▀░▀▀▀░░░▀░░░▀▀▀░▀░▀░▀▀▀░░▀░░▀▀▀░▀▀▀░▀░▀░▀▀▀
@@ -221,6 +213,10 @@ bool cargarHistorialDesdeUrl(const string& url, Nave* head) {
 	return cargarHistorialDesdeJson(jsonTexto, head);
 }
 
+/// @brief Takes the JSON from the api and load the kruskal artistas
+/// @param jsonTexto Json text
+/// @param head head of the kruskal artistas list
+/// @return In case theres an error it returns false, true otherwise
 bool cargarKruskalDesdeJson(const string& jsonTexto, Arista*& head) {
 	if (head) {
 		return false;
@@ -244,6 +240,10 @@ bool cargarKruskalDesdeJson(const string& jsonTexto, Arista*& head) {
 	return true;
 }
 
+/// @brief function to pull down the json from the api for krusla
+/// @param url url to yoink from
+/// @param head head of list
+/// @return true if it works, false if it fails
 bool cargarKruskalDesdeUrl(const string& url, Arista*& head) {
 	string jsonTexto;
 	if (!descargarJsonDesdeUrl(url, jsonTexto)) {
@@ -253,6 +253,11 @@ bool cargarKruskalDesdeUrl(const string& url, Arista*& head) {
 	return cargarKruskalDesdeJson(jsonTexto, head);
 }
 
+/// @brief saves the kruskal tree to a txt file
+/// @param resultado 
+/// @param costoTotal 
+/// @param nombreArchivo 
+/// @return true if it works, false if it fails
 bool guardarResultadoKruskalTxt(const vector<Arista*>& resultado, double costoTotal, const string& nombreArchivo) {
 	ofstream archivo(nombreArchivo);
 	if (!archivo.is_open()) {
@@ -264,6 +269,24 @@ bool guardarResultadoKruskalTxt(const vector<Arista*>& resultado, double costoTo
 		archivo << arista->origen_id << " --> " << arista->destino_id << "  costo: " << arista->costo << "  tiempo: " << arista->tiempo_dias << " dias"<< "  [" << arista->tipo << "]\n";
 	}
 	archivo << "Costo total: " << costoTotal << "\n";
+	return true;
+}
+
+/// @brief Takes list of galaxias with the ammount of their aristas and saves it to txt
+/// @param galaxiasConectividad 
+/// @param nombreArchivo 
+/// @return true if it works, false if it fails
+bool guardarGalaxiasConectividadTxt(const vector<pair<string, int>>& galaxiasConectividad, const string& nombreArchivo) {
+	ofstream archivo(nombreArchivo);
+	if (!archivo.is_open()) {
+		return false;
+	}
+
+	archivo << "Galaxias con mayor conectividad:\n";
+	for (const auto& galaxia : galaxiasConectividad) {
+		archivo << galaxia.first << " - aristas: " << galaxia.second << "\n";
+	}
+
 	return true;
 }
 

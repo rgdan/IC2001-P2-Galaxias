@@ -241,3 +241,21 @@ void kruskalAleatorio(Grafo* grafo, const vector<Arista*>& aristasAleatorias, bo
     }
     cout << "Costo total: " << costoTotal << "\n";
 }
+
+/// @brief gets list of galaxias with aristas and orderes them
+/// @param galaxiasConectividad 
+void ordenarConectividadInsercion(vector<pair<string, int>>& galaxiasConectividad) {
+    const int cantidadNodos = static_cast<int>(galaxiasConectividad.size());
+
+    for (int i = 1; i < cantidadNodos; ++i) {
+        pair<string, int> actual = galaxiasConectividad[i];
+        int j = i - 1;
+
+        while (j >= 0 && galaxiasConectividad[j].second < actual.second) {
+            galaxiasConectividad[j + 1] = galaxiasConectividad[j];
+            --j;
+        }
+
+        galaxiasConectividad[j + 1] = actual;
+    }
+}
