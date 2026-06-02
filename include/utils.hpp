@@ -23,7 +23,10 @@ int leerOpcion(int min, int max);
 bool imprimirRuta(Grafo* g, Nodo* origen, const string& destino, const string& ruta, bool& existeRuta);
 bool rutaCorta(Grafo* g, Nodo* origen, const string& destino, const string& ruta, int distanciaActual, string& rutaMenor, int& distanciaMenor, bool& existeRuta);
 
-void kruskalAleatorio(Grafo* grafo, const vector<Arista*>& aristasAleatorias, bool guardarEnTxt = false);
+double calcularPesoTotalGrafo(Grafo* g);
+double calcularPesoTotalAristas(const vector<Arista*>& aristas);
+
+double kruskalAleatorio(const vector<Arista*>& aristasAleatorias, int modo = 0);
 
 void ordenarConectividadInsercion(vector<pair<string, int>>& galaxiasConectividad);
 

@@ -55,7 +55,7 @@ void menuConsultas() {
                     aristasKruskal.push_back(actual);
                 }
                 
-                kruskalAleatorio(&grafo, aristasKruskal, false);
+                kruskalAleatorio(aristasKruskal, 0);
             }
         } else if (op == 4) {
             consulta_historialViajesPorNave(navesHead);
@@ -93,16 +93,36 @@ void menuReportes() {
                     aristasKruskal.push_back(actual);
                 }
 
-                kruskalAleatorio(&grafo, aristasKruskal, true);
+                kruskalAleatorio(aristasKruskal, 1);
 
                 cout << "Reporte Kruskal generado en kruskal.txt." << endl;
             }
         } else if (op == 3) {
-            // TODO: implementar cantidad de rutas calculadas
+            if (!kruskalAristasHead) {
+                cout << "No hay aristas Kruskal cargadas." << endl;
+            } else {
+                vector<Arista*> aristasKruskal;
+
+                for (Arista* actual = kruskalAristasHead; actual; actual = actual->siguiente) {
+                    aristasKruskal.push_back(actual);
+                }
+
+                reporte_cantidadRutasCalculadas(aristasKruskal);
+            }
         } else if (op == 4) {
-            // TODO: implementar galaxias con mayor conectividad
+            reporte_galaxiasMayorConectividad(&grafo);
         } else if (op == 5) {
-            // TODO: implementar comparacion de rutas
+            if (!kruskalAristasHead) {
+                cout << "No hay aristas Kruskal cargadas." << endl;
+            } else {
+                vector<Arista*> aristasKruskal;
+
+                for (Arista* actual = kruskalAristasHead; actual; actual = actual->siguiente) {
+                    aristasKruskal.push_back(actual);
+                }
+
+                reporte_comparacionRutasOriginalesOptimizada(&grafo, aristasKruskal);
+            }
         }
 
         if (op != 0) pausar();

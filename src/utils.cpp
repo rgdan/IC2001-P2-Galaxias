@@ -200,10 +200,43 @@ struct UnionFind {
     }
 };
 
-void kruskalAleatorio(Grafo* grafo, const vector<Arista*>& aristasAleatorias, bool guardarEnTxt) {
+// takes a graph and returns the total weight
+double calcularPesoTotalGrafo(Grafo* g) {
+    if (!g) {
+        return 0.0;
+    }
+
+    double pesoTotal = 0.0;
+
+    for (Nodo* nodo : g->nodos) {
+        Arista* actual = nodo->listaAristas;
+        while (actual != nullptr) {
+            if (actual->activa) {
+                pesoTotal += actual->costo;
+            }
+            actual = actual->siguiente;
+        }
+    }
+
+    return pesoTotal;
+}
+
+// just takes the list of aristas to calc the total weight
+double calcularPesoTotalAristas(const vector<Arista*>& aristas) {
+    double pesoTotal = 0.0;
+
+    for (Arista* arista : aristas) {
+        if (arista && arista->activa) {
+            pesoTotal += arista->costo;
+        }
+    }
+
+    return pesoTotal;
+}
+
+double kruskalAleatorio(const vector<Arista*>& aristasAleatorias, int modo) {
     UnionFind uf;
     vector<Arista*> resultado;
-    double costoTotal = 0.0;
 
     // create new union-find sets for each node in the graph
     for (Arista* arista : aristasAleatorias) {
@@ -222,28 +255,38 @@ void kruskalAleatorio(Grafo* grafo, const vector<Arista*>& aristasAleatorias, bo
         // Si están en conjuntos distintos implica que no forma ciclo
         if (raizOrigen != raizDestino) {
             resultado.push_back(arista);
-            costoTotal += arista->costo;
             uf.unir(arista->origen_id, arista->destino_id);
         }
     }
 
-    // guardar en txt si opcion si no imrpimri en consola
-    if (guardarEnTxt) {
-        if (!guardarResultadoKruskalTxt(resultado, costoTotal)) {
-            cout << "No se pudo escribir el archivo de Kruskal." << endl;
-        }
-        return;
+    const double costoTotal = calcularPesoTotalAristas(resultado);
+    const int cantidadRutas = static_cast<int>(resultado.size());
+
+    switch (modo) {
+        case 1:
+            if (!guardarResultadoKruskalTxt(resultado, costoTotal)) {
+                cout << "No se pudo escribir el archivo de Kruskal." << endl;
+            }
+            break;
+        case 2:
+            break;
+        case 3:
+            return static_cast<double>(cantidadRutas);
+        case 0:
+        default:
+            cout << "Aristas del árbol resultante (Kruskal aleatorio):\n";
+            for (Arista* a : resultado) {
+                cout << a->origen_id << " --> " << a->destino_id << "  costo: " << a->costo << "  tiempo: " << a->tiempo_dias << " días" << "  [" << a->tipo << "]\n";
+            }
+            cout << "Costo total: " << costoTotal << "\n";
+            break;
     }
 
-    cout << "Aristas del árbol resultante (Kruskal aleatorio):\n";
-    for (Arista* a : resultado) {
-        cout << a->origen_id << " --> " << a->destino_id << "  costo: " << a->costo << "  tiempo: " << a->tiempo_dias << " días" << "  [" << a->tipo << "]\n";
-    }
-    cout << "Costo total: " << costoTotal << "\n";
+    return costoTotal;
 }
 
 /// @brief gets list of galaxias with aristas and orderes them
-/// @param galaxiasConectividad 
+/// @param galaxiasConectividad
 void ordenarConectividadInsercion(vector<pair<string, int>>& galaxiasConectividad) {
     const int cantidadNodos = static_cast<int>(galaxiasConectividad.size());
 

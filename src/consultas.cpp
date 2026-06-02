@@ -100,10 +100,6 @@ void consulta_rutaMenorCostoEntreGalaxias(Grafo* g){
 
 }
 
-//3. Mostrar el arbol de conexiones resultante del algoritmo de Kruskal
-
-// DOESNT NEED ITS OWN FUNCTION
-
 /// @brief 4. Consultar el historial de viajes por nave
 /// @param head 
 void consulta_historialViajesPorNave(Nave* head) {

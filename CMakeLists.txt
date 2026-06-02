@@ -12,6 +12,7 @@ add_executable(proyecto_grafos
     src/lists.cpp
     src/utils.cpp
     src/consultas.cpp
+    src/reportes.cpp
     src/systemio.cpp
     src/menu.cpp
 )
