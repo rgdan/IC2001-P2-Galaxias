@@ -19,7 +19,12 @@ using json = nlohmann::json;
 ░▀▀▀░▀▀▀░▀░▀░▀▀▀░░░▀░░░▀▀▀░▀░▀░▀▀▀░░▀░░▀▀▀░▀▀▀░▀░▀░▀▀▀
 */
 
-// Acumula la respuesta HTTP en un string.
+/// @brief Handles the chunks of data curl gets
+/// @param contenido Pointer to the data received from the HTTP response
+/// @param tam Size of each data element
+/// @param nmemb Number of data elements
+/// @param usuario Pointer to the data
+/// @return Number of bytes processed
 size_t escribirRespuesta(void* contenido, size_t tam, size_t nmemb, void* usuario) {
 	size_t total = tam * nmemb;
 	string* salida = static_cast<string*>(usuario);
@@ -27,24 +32,30 @@ size_t escribirRespuesta(void* contenido, size_t tam, size_t nmemb, void* usuari
 	return total;
 }
 
-// Descarga el cuerpo HTTP de la URL y lo guarda en salida.
+/// @brief Downloads the HTTP body from the URL and saves it in salida.
+/// @param url URL to download the JSON from
+/// @param salida String to store the downloaded JSON
+/// @return true if the download was successful, false otherwise
 bool descargarJsonDesdeUrl(const string& url, string& salida) {
 	CURL* curl = curl_easy_init();
 	if (!curl) {
 		return false;
 	}
 
-	curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
-	curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
-	curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, escribirRespuesta);
-	curl_easy_setopt(curl, CURLOPT_WRITEDATA, &salida);
+	curl_easy_setopt(curl, CURLOPT_URL, url.c_str()); // link
+	curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L); // follow redirects
+	curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, escribirRespuesta); // use the function to process data
+	curl_easy_setopt(curl, CURLOPT_WRITEDATA, &salida); // pass arg to the res function
 
-	CURLcode res = curl_easy_perform(curl);
+	CURLcode res = curl_easy_perform(curl); // the call
+
 	long httpCode = 0;
+
+	// if the thing went through, get the http code
 	if (res == CURLE_OK) {
 		curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &httpCode);
 	}
-	curl_easy_cleanup(curl);
+	curl_easy_cleanup(curl); // closes conection
 
 	return res == CURLE_OK && httpCode >= 200 && httpCode < 300;
 }

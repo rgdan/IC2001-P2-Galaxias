@@ -234,6 +234,10 @@ double calcularPesoTotalAristas(const vector<Arista*>& aristas) {
     return pesoTotal;
 }
 
+/// @brief Custom version of kruskal
+/// @param aristasAleatorias List of the aristas
+/// @param modo changes what it does, can either print to console, save to txt or, return peso total or cantidad de galaxias
+/// @return Can vary, if modo is 3 it returns the cantidad de rutas, otherwise it returns el costo total
 double kruskalAleatorio(const vector<Arista*>& aristasAleatorias, int modo) {
     UnionFind uf;
     vector<Arista*> resultado;
@@ -269,6 +273,7 @@ double kruskalAleatorio(const vector<Arista*>& aristasAleatorias, int modo) {
             }
             break;
         case 2:
+            // not using this one anymore but too lazy 2 change
             break;
         case 3:
             return static_cast<double>(cantidadRutas);
