@@ -21,10 +21,11 @@ void reporte_rutasMasCortas(Grafo* g){
 		return;
 	}
 
-	archivo << "Rutas cortas\n";
+	archivo << "[ RUTAS CORTAS ] \n";
+	archivo << "\n";
 
 	for (Nodo* nodoOrigen : g->nodos) {
-		archivo << nodoOrigen->nombre << "\n";
+		archivo << "#######################" << " Rutas cortas desde " << nodoOrigen->nombre << " #######################" << "\n";
 
 		for (Nodo* nodoDestino : g->nodos) {
 			if (nodoOrigen == nodoDestino) {
@@ -40,19 +41,22 @@ void reporte_rutasMasCortas(Grafo* g){
 			rutaCorta(g, nodoOrigen, nodoDestino->id, "", 0, rutaMenor, distanciaMenor, existeRuta);
 
 			if (existeRuta) {
-				archivo << nodoDestino->nombre << "\n";
+				archivo << "##" << " Ruta corta hacia " << nodoDestino->nombre << " ##" << "\n";
 				archivo << rutaMenor << "\n";
 				archivo << "Distancia total: " << distanciaMenor << "\n";
 			} else {
-				archivo << nodoDestino->nombre << "\n";
+				archivo << "##" << " Ruta corta hacia " << nodoDestino->nombre << " ##" << "\n";
 				archivo << "No se encontro ruta\n";
 			}
+			archivo << "\n";
 		}
 
+		archivo << "\n";
 		archivo << "\n";
 	}
 
 	resetVisitados(g);
+	cout << "Reporte de rutas cortas generado en rutas_cortas.txt." << endl;
 }
 
 //3. Cantidad de rutas calculadas

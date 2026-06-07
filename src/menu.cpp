@@ -81,7 +81,7 @@ void menuReportes() {
         op = leerOpcion(0, 5);
 
         if (op == 1) {
-            // TODO: implementar rutas mas cortas generadas
+            reporte_rutasMasCortas(&grafo);
         } else if (op == 2) {
             if (!kruskalAristasHead) {
                 cout << "No hay aristas Kruskal cargadas." << endl;
