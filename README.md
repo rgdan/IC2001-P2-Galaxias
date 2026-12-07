@@ -31,8 +31,3 @@ Finalmente, se puede ejecutar el programa.
 ./build/proyecto_grafos
 ```
 
-### Documentación
-
-La documentación se puede acceder por medio del siguiente link.
-
-[Documentación](https://docs.google.com/document/d/11Jhfgf4cfKYeFFxax170-jDzPxlj6rWJCewHB3h-uFA/edit?usp=sharing)
